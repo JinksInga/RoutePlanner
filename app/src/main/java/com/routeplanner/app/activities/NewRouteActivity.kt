@@ -31,6 +31,8 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import android.location.Address
 import android.os.Build
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -203,6 +205,12 @@ class NewRouteActivity : AppCompatActivity()
         binding = ActivityNewRouteBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(insets.left, 0, insets.right, insets.bottom)
+            windowInsets
+        }
+
         if (!Places.isInitialized()) {
             Places.initializeWithNewPlacesApiEnabled(
                 applicationContext,
@@ -343,7 +351,6 @@ class NewRouteActivity : AppCompatActivity()
             putExtra(EXTRA_OPTIMIZATION_TYPE, optimizationType)
             putExtra(EXTRA_RETURN_TO_ORIGIN, returnToOrigin)
         }
-
         startActivity(intent)
     }
 

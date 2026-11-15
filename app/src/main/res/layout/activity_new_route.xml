@@ -1,76 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/rp_background">
 
-    <!-- CONTENIDO PRINCIPAL (Toolbar + ScrollView) -->
-    <LinearLayout
+    <!-- BARRA SUPERIOR CON GESTIÓN AUTOMÁTICA DE SYSTEM UI -->
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="@color/rp_surface"
+        android:fitsSystemWindows="true">
 
-        <!-- BARRA SUPERIOR -->
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/rp_surface"
             app:elevation="2dp"
+            app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="@drawable/ic_arrow_back_24"
             app:navigationIconTint="@color/rp_text_primary"
             app:title="@string/title_new_route"
             app:titleTextColor="@color/rp_text_primary" />
 
+    </com.google.android.material.appbar.AppBarLayout>
+
         <ScrollView
             android:id="@+id/scrollView"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:fillViewport="true">
+            android:fillViewport="true"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <!-- paddingBottom="88dp" deja espacio libre al final para que el FAB no tape la última tarjeta -->
-            <LinearLayout
+            <!-- "80dp" deja espacio libre al final para que el FAB no tape la última tarjeta -->
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingTop="20dp"
-                android:paddingBottom="88dp">
+                android:layout_height="wrap_content">
 
                 <!-- CABECERA DE PANTALLA -->
                 <TextView
-                    android:layout_width="match_parent"
+                    android:id="@+id/textView"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="4dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/title_let_us_plan_your_route"
                     android:textColor="@color/rp_text_primary"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:layout_constraintStart_toStartOf="@+id/materialCardView3"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
-                    android:layout_width="match_parent"
+                    android:id="@+id/textView2"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:layout_marginBottom="20dp"
                     android:paddingHorizontal="4dp"
                     android:text="@string/comment_let_us_plan_your_route"
                     android:textColor="@color/rp_text_secondary"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    app:layout_constraintEnd_toEndOf="@+id/materialCardView3"
+                    app:layout_constraintStart_toStartOf="@+id/materialCardView3"
+                    app:layout_constraintTop_toBottomOf="@+id/textView" />
 
                 <!-- ========================================== -->
                 <!-- SECCIÓN 1: NOMBRE DE LA RUTA               -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
+                    android:id="@+id/materialCardView3"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
                     app:cardBackgroundColor="@color/rp_surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/textView2"
+                    app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
                     app:strokeWidth="1dp">
 
@@ -97,6 +110,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/hint_route_name_example"
+                            android:textColorHint="@color/rp_text_secondary"
                             app:boxCornerRadiusBottomEnd="12dp"
                             app:boxCornerRadiusBottomStart="12dp"
                             app:boxCornerRadiusTopEnd="12dp"
@@ -111,7 +125,8 @@
                                 android:layout_height="wrap_content"
                                 android:imeOptions="actionNext"
                                 android:inputType="textCapSentences"
-                                android:maxLines="1" />
+                                android:maxLines="1"
+                                tools:ignore="TextContrastCheck" />
 
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -123,12 +138,19 @@
                 <!-- SECCIÓN 2: PUNTO DE PARTIDA                -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
+                    android:id="@+id/materialCardView2"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
                     app:cardBackgroundColor="@color/rp_surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/materialCardView3"
+                    app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
                     app:strokeWidth="1dp">
 
@@ -248,12 +270,22 @@
                 <!-- SECCIÓN 3: CONFIGURACIÓN DE LA RUTA        -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
+                    android:id="@+id/materialCardView"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="80dp"
                     app:cardBackgroundColor="@color/rp_surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/materialCardView2"
+                    app:layout_constraintVertical_bias="0.0"
+                    app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
                     app:strokeWidth="1dp">
 
@@ -361,11 +393,9 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
         </ScrollView>
-
-    </LinearLayout>
 
     <!-- BOTÓN FLOTANTE EXTENDIDO -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -374,11 +404,12 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:text="@string/btn_select_destinations"
+        android:text="@string/fab_select_destinations"
         android:textColor="@android:color/white"
         app:backgroundTint="@color/rp_primary"
         app:icon="@drawable/ic_arrow_forward_24"
         app:iconGravity="end"
-        app:iconTint="@android:color/white" />
+        app:iconTint="@android:color/white"
+        tools:ignore="ClassNameCheck" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

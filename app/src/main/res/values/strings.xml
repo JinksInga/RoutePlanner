@@ -16,9 +16,11 @@
     <!-- Button -->
     <string name="btn_current_location">Ubicación actual</string>
     <string name="btn_manual_steering">Dirección manual</string>
-    <string name="btn_select_destinations">Seleccionar destinos</string>
     <string name="btn_add_address">Añadir dirección</string>
     <string name="btn_save_route_changes">Guardar</string>
+
+    <!-- FloatingActionButton -->
+    <string name="fab_select_destinations">Seleccionar destinos</string>
 
     <!-- Títulos -->
     <string name="title_new_route">Nueva ruta</string>
@@ -48,6 +50,7 @@
     <string name="comment_return_to_origin">Añadir el regreso al origen como último tramo después de completar las entregas.</string>
 
     <!-- Content Description -->
+    <string name="content_description_return">Volver</string>
     <string name="content_description_map_with_navigation_route">Mapa con ruta de navegación</string>
     <string name="content_description_gps_status">Estado del GPS</string>
     <string name="content_description_direction_starting_point">Dirección del punto de partida</string>

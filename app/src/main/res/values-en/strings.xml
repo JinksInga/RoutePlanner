@@ -10,7 +10,7 @@
     <string name="hint_route_name_example">Example: Morning route</string>
     <string name="btn_current_location">Current location</string>
     <string name="btn_manual_steering">Manual steering</string>
-    <string name="btn_select_destinations">Select destinations</string>
+    <string name="fab_select_destinations">Select destinations</string>
     <string name="btn_add_address">Add address</string>
     <string name="btn_save_route_changes">Save</string>
     <string name="title_new_route">New route</string>
@@ -36,6 +36,7 @@
     <string name="comment_starting_point">You haven\'t selected a starting point yet.</string>
     <string name="comment_optimization_method">The chosen method will determine the order in which the destinations are visited.</string>
     <string name="comment_return_to_origin">Add the return to the origin as the final leg after completing the deliveries.</string>
+    <string name="content_description_return">Return</string>
     <string name="content_description_map_with_navigation_route">Map with navigation route</string>
     <string name="text_start">START</string>
     <string name="content_description_gps_status">GPS status</string>
