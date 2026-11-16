@@ -299,7 +299,7 @@ class EditRouteActivity : AppCompatActivity() {
 
                 if (newRouteName.isBlank()) {
                     binding.tilEditRouteName.error =
-                        getString(R.string.error_route_name_required)
+                        getString(R.string.error_edittext_route_name_required)
                     binding.etEditRouteName.requestFocus()
                     return@launch
                 }

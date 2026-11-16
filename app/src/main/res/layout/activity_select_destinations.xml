@@ -1,127 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/rp_background">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/rp_surface"
-        app:title="Seleccionar destinos"
-        app:titleTextColor="@color/rp_text_primary"
-        app:navigationIcon="@drawable/ic_arrow_back_24"
-        app:navigationIconTint="@color/rp_text_primary"
-        app:elevation="2dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="12dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="¿Qué lugares quieres visitar?"
-            android:textColor="@color/rp_text_primary"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Selecciona las direcciones que formarán parte de tu ruta."
-            android:textColor="@color/rp_text_secondary"
-            android:textSize="14sp" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            app:cardBackgroundColor="@color/rp_icon_background"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
-
-            <TextView
-                android:id="@+id/tvDestinationCount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="14dp"
-                android:text="0 destinos seleccionados"
-                android:textColor="@color/rp_text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddDestination"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/btn_add_address"
-            android:textAllCaps="false"
-            android:textColor="@color/rp_text_primary"
-            app:backgroundTint="@color/rp_icon_background"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_add_24"
-            app:iconGravity="textStart"
-            app:iconTint="@color/rp_primary"
-            style="@style/Widget.Material3.Button.OutlinedButton" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginTop="12dp">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRouteDestinations"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingBottom="12dp" />
-
-            <TextView
-                android:id="@+id/tvNoDestinations"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:padding="24dp"
-                android:text="Todavía no tienes direcciones guardadas.\n\nAñade destinos desde el apartado Direcciones."
-                android:textColor="@color/rp_text_secondary"
-                android:textSize="15sp"
-                android:visibility="gone" />
-
-        </FrameLayout>
-
-    </LinearLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCalculateRoute"
+    <!-- BARRA SUPERIOR CON GESTIÓN AUTOMÁTICA DE SYSTEM UI -->
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="20dp"
-        android:text="Calcular ruta"
-        android:textAllCaps="false"
-        android:textSize="16sp"
-        app:cornerRadius="14dp"
-        app:icon="@drawable/ic_launcher_foreground"
-        app:iconGravity="textEnd"
-        app:iconPadding="12dp" />
+        android:background="@color/rp_surface"
+        android:fitsSystemWindows="true">
 
-</LinearLayout>
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:elevation="2dp"
+            app:navigationContentDescription="@string/abc_action_bar_up_description"
+            app:navigationIcon="@drawable/ic_arrow_back_24"
+            app:navigationIconTint="@color/rp_text_primary"
+            app:title="@string/title_select_destinations"
+            app:titleTextColor="@color/rp_text_primary" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- CONTENIDO PRINCIPAL RESPONSIVO (Max 480dp en pantallas anchas) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="480dp">
+
+            <!-- CABECERA -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_places_to_visit"
+                android:textColor="@color/rp_text_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/comment_select_destinations"
+                android:textColor="@color/rp_text_secondary"
+                android:textSize="14sp" />
+
+            <!-- BOTÓN AÑADIR DIRECCIÓN -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddDestination"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:minWidth="320dp"
+                android:minHeight="48dp"
+                android:text="@string/btn_add_address"
+                android:textAllCaps="false"
+                android:textColor="@color/rp_text_primary"
+                app:backgroundTint="@color/rp_surface"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_add_24"
+                app:iconGravity="textStart"
+                app:iconTint="@color/rp_text_primary"
+                app:strokeColor="@color/rp_outline" />
+
+            <!-- TARJETA CONTADOR DE DESTINOS -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDestinationCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="@color/rp_icon_background"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/tvDestinationCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:textAlignment="gravity"
+                    android:textColor="@color/rp_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Destinos seleccionados" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LISTA DE DESTINOS / ESTADO VACÍO -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1">
+
+                <!-- paddingBottom="88dp" evita que el FAB tape el último elemento al hacer scroll -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRouteDestinations"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingBottom="88dp"
+                    tools:listitem="@android:layout/simple_list_item_2" />
+
+                <TextView
+                    android:id="@+id/tvNoDestinations"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:padding="24dp"
+                    android:text="@string/comment_no_destinations"
+                    android:textColor="@color/rp_text_secondary"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+
+            </FrameLayout>
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- BOTÓN FLOTANTE EXTENDIDO -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabCalculateRoute"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="@string/fab_calculate_route"
+        android:textColor="@android:color/white"
+        app:backgroundTint="@color/rp_primary"
+        app:icon="@drawable/ic_arrow_forward_24"
+        app:iconGravity="end"
+        app:iconTint="@android:color/white"
+        tools:ignore="ClassNameCheck" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

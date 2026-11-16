@@ -302,7 +302,7 @@ class NewRouteActivity : AppCompatActivity()
             .orEmpty()
 
         if (routeName.isBlank()) {
-            binding.tilRouteName.error = getString(R.string.error_route_name_required)
+            binding.tilRouteName.error = getString(R.string.error_edittext_route_name_required)
             binding.etRouteName.requestFocus()
             return
         }

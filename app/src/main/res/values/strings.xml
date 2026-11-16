@@ -10,6 +10,11 @@
     <string name="text_return_origin_switch_on">SI</string>
     <string name="text_return_origin_switch_off">NO</string>
 
+    <plurals name="text_selected_destinations_plural">
+        <item quantity="one">%d destino seleccionado</item>
+        <item quantity="other">%d destinos seleccionados</item>
+    </plurals>
+
     <!-- TextInputLayout -->
     <string name="hint_route_name_example">Ejemplo: Ruta mañanas</string>
 
@@ -21,6 +26,7 @@
 
     <!-- FloatingActionButton -->
     <string name="fab_select_destinations">Seleccionar destinos</string>
+    <string name="fab_calculate_route">Calcular ruta</string>
 
     <!-- Títulos -->
     <string name="title_new_route">Nueva ruta</string>
@@ -36,6 +42,12 @@
     <string name="title_optimization_method">MÉTODO DE OPTIMIZACIÓN</string>
     <string name="title_route_stops">Paradas de la ruta</string>
     <string name="title_return_to_origin">Regresar al punto de partida</string>
+    <string name="title_select_destinations">Seleccionar destinos</string>
+    <string name="title_places_to_visit">¿Qué lugares vas a visitar?</string>
+    <string name="title_select_single_address">Selecciona una dirección</string>
+
+    <!-- Menús -->
+    <string name="menu_search_select_destinations">Buscar</string>
 
     <!-- Comentarios -->
     <string name="comment_intelligent_route_management">GESTIÓN INTELIGENTE DE RUTAS</string>
@@ -48,6 +60,9 @@
     <string name="comment_starting_point">Todavía no has seleccionado un punto de partida</string>
     <string name="comment_optimization_method">El método elegido determinará el orden de visita de los destinos.</string>
     <string name="comment_return_to_origin">Añadir el regreso al origen como último tramo después de completar las entregas.</string>
+    <string name="comment_select_destinations">Selecciona las direcciones para la nueva ruta.</string>
+    <string name="comment_no_destinations">Todavía no tienes direcciones guardadas.\n\nAñade destinos desde el apartado Direcciones.</string>
+
 
     <!-- Content Description -->
     <string name="content_description_return">Volver</string>
@@ -65,6 +80,12 @@
         <item>@string/optimization_options_nearest_stop</item>
         <item>@string/optimization_options_global_optimization</item>
     </string-array>
+
+    <!-- TEXTO PARA LOS ACTIVITIES  -->
+    <!-- __________________________ -->
+
+    <!-- Menús -->
+    <string name="search_destinations_hint">Buscar por nombre o dirección</string>
 
     <!-- Mensajes de los Banners / Estados -->
     <string name="banner_message_location_permission_needed">Necesitamos permiso de ubicación para obtener tu posición.</string>
@@ -84,7 +105,19 @@
     <string name="location_current_format">Ubicación actual:\n%s</string>
     <string name="location_manual_format">Dirección manual:\n%s</string>
 
-    <!-- Errores de validación de campos -->
-    <string name="error_route_name_required">Introduce un nombre para la ruta.</string>
+    <!-- Errores de validación y cálculo -->
+    <string name="error_text_min_two_destinations">Selecciona al menos dos destinos</string>
+    <string name="error_edittext_route_name_required">Introduce un nombre para la ruta.</string>
+    <string name="error_missing_route_data">Faltan datos del punto de partida o de la ruta.</string>
+    <string name="error_selected_destinations_not_found">No se han encontrado los destinos seleccionados.</string>
+    <string name="error_sorting_destinations">No se han podido ordenar todos los destinos.</string>
+    <string name="error_calculating_route">Error al calcular la ruta: %s</string>
+
+    <!-- Advertencias -->
+    <string name="warning_global_optimization_unavailable">La optimización global todavía no está disponible.</string>
+    <string name="warning_destinations_missing_coordinates">Hay destinos sin coordenadas. Revisa sus direcciones.</string>
+
+    <!-- Confirmaciones -->
+    <string name="toast_route_saved">Ruta guardada correctamente.</string>
 
 </resources>

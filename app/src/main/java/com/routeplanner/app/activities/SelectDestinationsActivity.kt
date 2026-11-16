@@ -1,14 +1,29 @@
 package com.routeplanner.app.activities
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.routeplanner.app.R
 import com.routeplanner.app.RouteOptimizer
 import com.routeplanner.app.adapters.RouteDestinationAdapter
@@ -55,6 +70,12 @@ class SelectDestinationsActivity : AppCompatActivity() {
 
         binding = ActivitySelectDestinationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(insets.left, 0, insets.right, insets.bottom)
+            windowInsets
+        }
 
         singleSelectionMode = intent.getBooleanExtra(
             EXTRA_PICK_SINGLE_DESTINATION,
@@ -109,9 +130,10 @@ class SelectDestinationsActivity : AppCompatActivity() {
             !originLatitude.isFinite() ||
             !originLongitude.isFinite()
         ) {
+            // Se mantiene Toast porque la actividad se cierra de inmediato.
             Toast.makeText(
                 this,
-                "Faltan datos del punto de partida o de la ruta.",
+                getString(R.string.error_missing_route_data),
                 Toast.LENGTH_LONG
             ).show()
 
@@ -121,10 +143,53 @@ class SelectDestinationsActivity : AppCompatActivity() {
         return true
     }
 
+
     private fun configureToolbar() {
+
         binding.toolbar.setNavigationOnClickListener {
             finish()
         }
+
+        // Inflar el menú de búsqueda.
+        binding.toolbar.inflateMenu(R.menu.menu_select_destinations)
+
+        // Obtener el elemento de búsqueda.
+        val searchItem = binding.toolbar.menu.findItem(
+            R.id.action_search_destinations
+        )
+
+        val searchView = searchItem.actionView as SearchView
+
+        // Configurar el texto de ayuda.
+        searchView.queryHint = getString(R.string.search_destinations_hint)
+
+        // Escuchar los cambios en el texto de búsqueda.
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                adapter.filterDestinations(newText.orEmpty())
+                return true
+            }
+        })
+
+        // Restaurar todos los destinos al cerrar la búsqueda.
+        searchItem.setOnActionExpandListener(
+            object : android.view.MenuItem.OnActionExpandListener {
+
+                override fun onMenuItemActionExpand(item: android.view.MenuItem): Boolean {
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: android.view.MenuItem): Boolean {
+                    adapter.filterDestinations("")
+                    return true
+                }
+            }
+        )
     }
 
     private fun configureRepositories() {
@@ -142,63 +207,92 @@ class SelectDestinationsActivity : AppCompatActivity() {
         )
     }
 
-
     private fun configureRecyclerView() {
 
         adapter = RouteDestinationAdapter(
             onSelectionChanged = { selectedDestinations ->
 
-            // Modo de selección individual: devolver el destino elegido.
-            if (singleSelectionMode) {
-                val selectedDestination = selectedDestinations.lastOrNull()
+                // Modo de selección individual: devolver el destino elegido.
+                if (singleSelectionMode) {
 
-                if (selectedDestination != null) {
-                    val resultIntent = Intent().apply {
-                        putExtra(
-                            EXTRA_SELECTED_DESTINATION_ID,
-                            selectedDestination.id
-                        )
+                    selectedDestinations.lastOrNull()?.let { destination ->
+
+                        val resultIntent = Intent().apply {
+                            putExtra(
+                                EXTRA_SELECTED_DESTINATION_ID,
+                                destination.id
+                            )
+                        }
+
+                        setResult(RESULT_OK, resultIntent)
+                        finish()
                     }
 
-                    setResult(RESULT_OK, resultIntent)
-                    finish()
+                } else {
+                    // Modo normal: selección múltiple para crear una ruta.
+                    val selectedIds = selectedDestinations.map {
+                        it.id
+                    }.toSet()
+
+                    saveSelectedDestinations(selectedIds)
+                    renderDestinationCount(count = selectedDestinations.size)
                 }
-
-                return@RouteDestinationAdapter
-            }
-
-            // Modo normal: selección múltiple para crear una ruta.
-            val selectedIds = selectedDestinations.map {
-                it.id
-            }.toSet()
-
-            saveSelectedDestinations(selectedIds)
-
-            val count = selectedDestinations.size
-
-            binding.tvDestinationCount.apply {
-                text = when (count) {
-                    1 -> "1 destino seleccionado"
-                    else -> "$count destinos seleccionados"
-                }
-
-                setTextColor(
-                    ContextCompat.getColor(
-                        this@SelectDestinationsActivity,
-                        R.color.rp_text_primary
-                    )
-                )
-            }
             },
             singleSelectionMode = singleSelectionMode
         )
-
         binding.rvRouteDestinations.layoutManager =
             LinearLayoutManager(this)
 
         binding.rvRouteDestinations.adapter = adapter
     }
 
+    private fun renderDestinationCount(count: Int, errorMessage: String? = null) {
+        if (errorMessage != null) {
+            binding.cardDestinationCount.setCardBackgroundColor(
+                ContextCompat.getColor(this, R.color.md_theme_error)
+            )
+            binding.tvDestinationCount.apply {
+                text = errorMessage
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@SelectDestinationsActivity,
+                        R.color.md_theme_onError
+                    )
+                )
+                setTypeface(null, Typeface.NORMAL)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_error_24,
+                    0,0,0
+                )
+                TextViewCompat.setCompoundDrawableTintList(
+                    this,
+                    ContextCompat.getColorStateList(
+                        this@SelectDestinationsActivity,
+                        R.color.md_theme_onError
+                    )
+                )
+            }
+        } else {
+            binding.cardDestinationCount.setCardBackgroundColor(
+                ContextCompat.getColor(this, R.color.rp_icon_background)
+            )
+            binding.tvDestinationCount.apply {
+                text = resources.getQuantityString(
+                    R.plurals.text_selected_destinations_plural,
+                    count,
+                    count
+                )
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@SelectDestinationsActivity,
+                        R.color.rp_text_primary
+                    )
+                )
+                setTypeface(null, Typeface.BOLD)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+                TextViewCompat.setCompoundDrawableTintList(this, null)
+            }
+        }
+    }
 
     private fun observeDestinations() {
 
@@ -230,11 +324,11 @@ class SelectDestinationsActivity : AppCompatActivity() {
     private fun configureButtons() {
 
         if (singleSelectionMode) {
-            binding.toolbar.title = "Selecciona una dirección"
-            binding.btnCalculateRoute.visibility = View.GONE
+            binding.toolbar.title = getString(R.string.title_select_single_address)
+            binding.fabCalculateRoute.visibility = View.GONE
             binding.btnAddDestination.visibility = View.VISIBLE
         } else {
-            binding.btnCalculateRoute.setOnClickListener {
+            binding.fabCalculateRoute.setOnClickListener {
                 calculateRoute()
             }
         }
@@ -257,12 +351,12 @@ class SelectDestinationsActivity : AppCompatActivity() {
 
     private fun saveSelectedDestinations(ids: Set<Int>) {
 
-        preferences.edit()
-            .putStringSet(
+        preferences.edit {
+            putStringSet(
                 "selected_destination_ids",
                 ids.map { it.toString() }.toSet()
             )
-            .apply()
+        }
     }
 
     private fun getSelectedDestinations(): Set<Int> {
@@ -280,33 +374,27 @@ class SelectDestinationsActivity : AppCompatActivity() {
         val selectedIds = getSelectedDestinations()
 
         if (selectedIds.size < 2) {
-            binding.tvDestinationCount.apply {
-                text = "Selecciona al menos dos destinos."
-                setTextColor(
-                    ContextCompat.getColor(
-                        this@SelectDestinationsActivity,
-                        R.color.md_theme_error
-                    )
-                )
-            }
+            renderDestinationCount(
+                count = selectedIds.size,
+                errorMessage = getString(R.string.error_text_min_two_destinations)
+            )
             return
         }
 
         // La optimización global todavía no está implementada.
         if (optimizationType == "GLOBAL") {
-
-            Toast.makeText(
-                this,
-                "La optimización global todavía no está disponible.",
-                Toast.LENGTH_LONG
-            ).show()
-
+            showMessageSnackbar(
+                message = getString(R.string.warning_global_optimization_unavailable),
+                backgroundColorRes = R.color.rp_warning,
+                textColorRes = R.color.md_theme_onError,
+                iconRes = R.drawable.ic_error_24
+            )
             return
         }
 
         lifecycleScope.launch {
 
-            binding.btnCalculateRoute.isEnabled = false
+            binding.fabCalculateRoute.isEnabled = false
 
             try {
 
@@ -320,13 +408,12 @@ class SelectDestinationsActivity : AppCompatActivity() {
                     }
 
                 if (selectedDestinations.isEmpty()) {
-
-                    Toast.makeText(
-                        this@SelectDestinationsActivity,
-                        "No se han encontrado los destinos seleccionados.",
-                        Toast.LENGTH_LONG
-                    ).show()
-
+                    showMessageSnackbar(
+                        message = getString(R.string.error_selected_destinations_not_found),
+                        backgroundColorRes = R.color.md_theme_error,
+                        textColorRes = R.color.md_theme_onError,
+                        iconRes = R.drawable.ic_error_24
+                    )
                     return@launch
                 }
 
@@ -337,13 +424,12 @@ class SelectDestinationsActivity : AppCompatActivity() {
                     }
 
                 if (missingCoordinates) {
-
-                    Toast.makeText(
-                        this@SelectDestinationsActivity,
-                        "Hay destinos sin coordenadas. Revisa sus direcciones.",
-                        Toast.LENGTH_LONG
-                    ).show()
-
+                    showMessageSnackbar(
+                        message = getString(R.string.warning_destinations_missing_coordinates),
+                        backgroundColorRes = R.color.rp_warning,
+                        textColorRes = R.color.md_theme_onError,
+                        iconRes = R.drawable.ic_error_24
+                    )
                     return@launch
                 }
 
@@ -356,13 +442,12 @@ class SelectDestinationsActivity : AppCompatActivity() {
                     )
 
                 if (optimizedRoute.size != selectedDestinations.size) {
-
-                    Toast.makeText(
-                        this@SelectDestinationsActivity,
-                        "No se han podido ordenar todos los destinos.",
-                        Toast.LENGTH_LONG
-                    ).show()
-
+                    showMessageSnackbar(
+                        message = getString(R.string.error_sorting_destinations),
+                        backgroundColorRes = R.color.md_theme_error,
+                        textColorRes = R.color.md_theme_onError,
+                        iconRes = R.drawable.ic_error_24
+                    )
                     return@launch
                 }
 
@@ -396,9 +481,10 @@ class SelectDestinationsActivity : AppCompatActivity() {
                     stops = stops
                 )
 
+                // Se mantiene Toast breve porque se abre RouteResultActivity y se cierra esta pantalla.
                 Toast.makeText(
                     this@SelectDestinationsActivity,
-                    "Ruta guardada correctamente.",
+                    getString(R.string.toast_route_saved),
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -422,18 +508,71 @@ class SelectDestinationsActivity : AppCompatActivity() {
                 finish()
 
             } catch (e: Exception) {
-
-                Toast.makeText(
-                    this@SelectDestinationsActivity,
-                    "Error al calcular la ruta: ${e.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-
+                showMessageSnackbar(
+                    message = getString(
+                        R.string.error_calculating_route,
+                        e.localizedMessage ?: ""
+                    ),
+                    backgroundColorRes = R.color.md_theme_error,
+                    textColorRes = R.color.md_theme_onError,
+                    iconRes = R.drawable.ic_error_24,
+                    actionLabel = getString(R.string.fab_calculate_route),
+                    onActionClick = { calculateRoute() }
+                )
             } finally {
-
-                binding.btnCalculateRoute.isEnabled = true
+                binding.fabCalculateRoute.isEnabled = true
             }
         }
+    }
+
+    private fun showMessageSnackbar(
+        message: String,
+        @ColorRes backgroundColorRes: Int,
+        @ColorRes textColorRes: Int = R.color.md_theme_onError,
+        @DrawableRes iconRes: Int? = null,
+        actionLabel: String? = null,
+        onActionClick: (() -> Unit)? = null
+    ) {
+        val snackbar = Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+        val context = snackbar.context
+        val textColor = ContextCompat.getColor(context, textColorRes)
+
+        snackbar.setBackgroundTint(ContextCompat.getColor(context, backgroundColorRes))
+        snackbar.setTextColor(textColor)
+
+        val textView = snackbar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+        textView.maxLines = 3
+
+        if (iconRes != null) {
+            val parent = textView.parent as? ViewGroup
+            if (parent != null) {
+                val iconView = ImageView(context).apply {
+                    setImageResource(iconRes)
+                    val sizePx = (24 * resources.displayMetrics.density).toInt()
+                    val marginEndPx = (8 * resources.displayMetrics.density).toInt()
+
+                    layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
+                        marginEnd = marginEndPx
+                        gravity = Gravity.CENTER_VERTICAL
+                    }
+                    imageTintList = ColorStateList.valueOf(textColor)
+                }
+
+                val textIndex = parent.indexOfChild(textView)
+                if (textIndex >= 0) {
+                    parent.addView(iconView, textIndex)
+                } else {
+                    parent.addView(iconView, 0)
+                }
+            }
+        }
+
+        if (actionLabel != null && onActionClick != null) {
+            snackbar.setAction(actionLabel) { onActionClick() }
+            snackbar.setActionTextColor(textColor)
+        }
+
+        snackbar.show()
     }
 
     private val addDestinationLauncher =
@@ -481,5 +620,4 @@ class SelectDestinationsActivity : AppCompatActivity() {
                 }
             }
         }
-
 }

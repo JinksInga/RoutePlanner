@@ -13,6 +13,7 @@
     <string name="fab_select_destinations">Select destinations</string>
     <string name="btn_add_address">Add address</string>
     <string name="btn_save_route_changes">Save</string>
+    <string name="fab_calculate_route">Calculate route</string>
     <string name="title_new_route">New route</string>
     <string name="title_edit_route">Modify route</string>
     <string name="title_ready_to_drive">Ready to drive</string>
@@ -26,6 +27,8 @@
     <string name="title_optimization_method">OPTIMIZATION METHOD</string>
     <string name="title_route_stops">Route stops</string>
     <string name="title_return_to_origin">Return to the starting point</string>
+    <string name="title_select_single_address">Select an address</string>
+    <string name="menu_search_select_destinations">Search</string>
     <string name="comment_intelligent_route_management">INTELLIGENT ROUTE MANAGEMENT</string>
     <string name="comment_plan_new_route">Plan a new route</string>
     <string name="comment_resume_your_journey">Resume your journey</string>
@@ -36,6 +39,8 @@
     <string name="comment_starting_point">You haven\'t selected a starting point yet.</string>
     <string name="comment_optimization_method">The chosen method will determine the order in which the destinations are visited.</string>
     <string name="comment_return_to_origin">Add the return to the origin as the final leg after completing the deliveries.</string>
+    <string name="comment_select_destinations">Select the directions for the new route.</string>
+    <string name="comment_no_destinations">You don\'t have any saved addresses yet.\n\nAdd destinations from the Addresses section.</string>
     <string name="content_description_return">Return</string>
     <string name="content_description_map_with_navigation_route">Map with navigation route</string>
     <string name="text_start">START</string>
@@ -45,6 +50,7 @@
     <string name="content_description_return_to_origin">Activate or deactivate return to starting point.</string>
     <string name="optimization_options_nearest_stop">Nearest stop</string>
     <string name="optimization_options_global_optimization">Global optimization (Google Routes)</string>
+    <string name="search_destinations_hint">Search by name or address</string>
     <string name="banner_message_location_permission_needed">We need location permission to get your position.</string>
     <string name="banner_message_select_starting_point">First, you must select a starting point.</string>
     <string name="banner_message_getting_location">Getting location……</string>
@@ -54,10 +60,26 @@
     <string name="banner_message_address_not_found">\"Could not identify the selected address.\"</string>
     <string name="banner_message_google_no_coordinates">Google has not returned the coordinates.</string>
     <string name="banner_message_starting_point_selected">Starting point selected.</string>
-    <string name="error_route_name_required">Enter a name for the route.</string>
+    <string name="error_text_min_two_destinations">Select at least two destinations</string>
+    <string name="error_edittext_route_name_required">Enter a name for the route.</string>
     <string name="location_gps_unavailable">GPS Location (address not available).</string>
     <string name="location_error_retrieving">Error retrieving location:\n%s</string>
     <string name="location_google_places_not_opened">Google Places could not be opened:\n%s</string>
     <string name="location_current_format">Current location:\n%s</string>
     <string name="location_manual_format">Manual address:\n%s</string>
+    <string name="title_select_destinations">Select destinations</string>
+    <string name="title_places_to_visit">What places are you going to visit?</string>
+
+    <plurals name="text_selected_destinations_plural">
+        <item quantity="one">%d destination selected</item>
+        <item quantity="other">%d destinations selected</item>
+    </plurals>
+    <string name="error_missing_route_data">Data is missing regarding the starting point or route.</string>
+    <string name="error_selected_destinations_not_found">The selected destinations could not be found.</string>
+    <string name="error_sorting_destinations">Not all destinations could be sorted.</string>
+    <string name="error_calculating_route">Error calculating the route: %s</string>
+    <string name="warning_global_optimization_unavailable">Global optimization is not yet available.</string>
+    <string name="warning_destinations_missing_coordinates">Some destinations don\'t have coordinates. Check their addresses.</string>
+    <string name="toast_route_saved">Route saved successfully.</string>
+
 </resources>
