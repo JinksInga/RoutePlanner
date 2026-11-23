@@ -28,6 +28,12 @@
     <string name="title_route_stops">Route stops</string>
     <string name="title_return_to_origin">Return to the starting point</string>
     <string name="title_select_single_address">Select an address</string>
+    <string name="title_navigation">Navigation</string>
+    <string name="title_default_navigation_app">Default navigation app</string>
+    <string name="title_route_optimization">Route optimization</string>
+    <string name="title_location">Location</string>
+    <string name="title_address_country">Country to search for addresses</string>
+    <string name="title_app_info">Application information</string>
     <string name="menu_search_select_destinations">Search</string>
     <string name="comment_intelligent_route_management">INTELLIGENT ROUTE MANAGEMENT</string>
     <string name="comment_plan_new_route">Plan a new route</string>
@@ -46,10 +52,14 @@
     <string name="text_start">START</string>
     <string name="content_description_gps_status">GPS status</string>
     <string name="content_description_direction_starting_point">Direction of the starting point</string>
-    <string name="content_description_add_stop">Add stop</string>
+    <string name="fab_add_stop">Add stop</string>
     <string name="content_description_return_to_origin">Activate or deactivate return to starting point.</string>
     <string name="optimization_options_nearest_stop">Nearest stop</string>
     <string name="optimization_options_global_optimization">Global optimization (Google Routes)</string>
+    <string name="country_spain">Spain</string>
+    <string name="country_peru">Peru</string>
+    <string name="country_united_kingdom">United Kingdom</string>
+    <string name="country_united_states">United States</string>
     <string name="search_destinations_hint">Search by name or address</string>
     <string name="banner_message_location_permission_needed">We need location permission to get your position.</string>
     <string name="banner_message_select_starting_point">First, you must select a starting point.</string>
@@ -58,6 +68,8 @@
     <string name="banner_message_location_error">Could not obtain location. Check that GPS is enabled.</string>
     <string name="banner_message_permission_denied">We do not have permission to access your location.</string>
     <string name="banner_message_address_not_found">\"Could not identify the selected address.\"</string>
+    <string name="banner_message_origin_address_unavailable">The starting point\'s direction could not be determined.
+        \nCheck your internet connection and try again.</string>
     <string name="banner_message_google_no_coordinates">Google has not returned the coordinates.</string>
     <string name="banner_message_starting_point_selected">Starting point selected.</string>
     <string name="error_text_min_two_destinations">Select at least two destinations</string>
@@ -78,8 +90,16 @@
     <string name="error_selected_destinations_not_found">The selected destinations could not be found.</string>
     <string name="error_sorting_destinations">Not all destinations could be sorted.</string>
     <string name="error_calculating_route">Error calculating the route: %s</string>
+    <string name="error_address_country_not_found">The selected country could not be identified.</string>
     <string name="warning_global_optimization_unavailable">Global optimization is not yet available.</string>
     <string name="warning_destinations_missing_coordinates">Some destinations don\'t have coordinates. Check their addresses.</string>
     <string name="toast_route_saved">Route saved successfully.</string>
+    <string name="comment_return_to_origin_default">Activate this option so that new routes include the return to the origin by default.</string>
+    <string name="comment_address_country">Limit suggestions when searching for or entering addresses.</string>
+    <string name="text_nav_google_maps">Google Maps</string>
+    <string name="text_nav_waze">Waze</string>
+    <string name="text_opt_greedy_nearest">Greedy (nearest destination)</string>
+    <string name="text_opt_google_routes">Google Routes API</string>
+    <string name="text_app_version_format">Version %s</string>
 
 </resources>

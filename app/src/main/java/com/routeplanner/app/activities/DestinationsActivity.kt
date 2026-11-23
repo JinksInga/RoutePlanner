@@ -25,6 +25,7 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.widget.PlaceAutocomplete
+import com.routeplanner.app.preferences.RoutePreferences
 
 class DestinationsActivity : Activity()
 {
@@ -107,8 +108,9 @@ class DestinationsActivity : Activity()
         pendingDestination = destination
 
         try {
+            val countryCode = RoutePreferences.getAddressCountry(this)
             val intent = PlaceAutocomplete.createIntent(this) {
-                setCountries(listOf("ES"))
+                setCountries(listOf(countryCode))
 
                 // Si estamos editando, cargar la dirección anterior.
                 setInitialQuery(destination?.address ?: "")
@@ -236,7 +238,7 @@ class DestinationsActivity : Activity()
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int,
                                   resultCode: Int,
-                                  data: android.content.Intent?)
+                                  data: Intent?)
     {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -244,7 +246,13 @@ class DestinationsActivity : Activity()
             return
         }
 
-        if (resultCode != Activity.RESULT_OK || data == null) {
+        if (resultCode != RESULT_OK || data == null) {
+
+            if (intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)) {
+                setResult(RESULT_CANCELED)
+                finish()
+            }
+
             return
         }
 

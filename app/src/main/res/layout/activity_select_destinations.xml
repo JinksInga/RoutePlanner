@@ -152,7 +152,7 @@
         android:layout_margin="16dp"
         android:text="@string/fab_calculate_route"
         android:textColor="@android:color/white"
-        app:backgroundTint="@color/rp_primary"
+        app:backgroundTint="@color/rp_fab_translucent"
         app:icon="@drawable/ic_arrow_forward_24"
         app:iconGravity="end"
         app:iconTint="@android:color/white"

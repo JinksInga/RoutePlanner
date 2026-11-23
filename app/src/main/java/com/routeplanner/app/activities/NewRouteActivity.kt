@@ -33,6 +33,7 @@ import android.location.Address
 import android.os.Build
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.routeplanner.app.preferences.RoutePreferences
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -227,6 +228,7 @@ class NewRouteActivity : AppCompatActivity()
         configureToolbar()
         configureOptimizationDropdown()
         loadOptimizationPreference()
+        loadReturnToOriginPreference()
         configureButtons()
 
         checkLocationPermission()
@@ -276,6 +278,35 @@ class NewRouteActivity : AppCompatActivity()
         }
 
         binding.actOptimization.setText(selectedOption, false)
+    }
+
+    private fun checkLocationPermission() {
+
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val coarseGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (fineGranted || coarseGranted) {
+            getCurrentLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun loadReturnToOriginPreference() {
+        binding.switchReturnToOrigin.isChecked =
+            preferences.getBoolean("return_to_origin_default", false)
     }
 
     private fun configureButtons() {
@@ -356,8 +387,10 @@ class NewRouteActivity : AppCompatActivity()
 
     private fun launchOriginAutocomplete() {
         try {
+            val countryCode = RoutePreferences.getAddressCountry(this)
+
             val intent = PlaceAutocomplete.createIntent(this) {
-                setCountries(listOf("ES"))
+                setCountries(listOf(countryCode))
             }
             originAutocompleteLauncher.launch(intent)
         } catch (e: Exception) {
@@ -367,30 +400,6 @@ class NewRouteActivity : AppCompatActivity()
                     e.message
                 ),
                 BannerType.ERROR
-            )
-        }
-    }
-
-    private fun checkLocationPermission() {
-
-        val fineGranted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (fineGranted || coarseGranted) {
-            getCurrentLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
             )
         }
     }
@@ -412,42 +421,61 @@ class NewRouteActivity : AppCompatActivity()
 
                 if (location != null) {
 
-                    selectedOriginLatitude = location.latitude
-                    selectedOriginLongitude = location.longitude
-
                     lifecycleScope.launch {
 
                         val geocoder = Geocoder(
                             this@NewRouteActivity,
                             Locale.forLanguageTag("es-ES")
                         )
+
                         val address = geocoder.getAddressLineCompat(
                             location.latitude,
                             location.longitude
                         )
 
-                        selectedOriginAddress = address?: getString(R.string.location_gps_unavailable)
+                        if (address.isNullOrBlank()) {
 
-                        binding.tvSelectedOrigin.text = getString(
-                            R.string.location_current_format,
-                            selectedOriginAddress)
-                        binding.bannerStatus.visibility = View.GONE
+                            // No tenemos una dirección válida.
+                            selectedOriginLatitude = null
+                            selectedOriginLongitude = null
+                            selectedOriginAddress = null
 
-                        showBannerState(
-                            getString(R.string.banner_message_location_success),
-                            BannerType.SUCCESS)
+                            binding.tvSelectedOrigin.text = getString(
+                                R.string.location_gps_unavailable
+                            )
 
-                        lifecycleScope.launch {
-                            delay(2000.milliseconds) // Espera 2 segundos
+                            showBannerState(
+                                getString(R.string.banner_message_origin_address_unavailable),
+                                BannerType.WARNING
+                            )
+
+                        } else {
+
+                            // Ubicación y dirección válidas.
+                            selectedOriginLatitude = location.latitude
+                            selectedOriginLongitude = location.longitude
+                            selectedOriginAddress = address
+
+                            binding.tvSelectedOrigin.text = getString(
+                                R.string.location_current_format,
+                                address
+                            )
+
+                            showBannerState(
+                                getString(R.string.banner_message_location_success),
+                                BannerType.SUCCESS
+                            )
+
+                            delay(2000.milliseconds)
                             binding.bannerStatus.visibility = View.GONE
                         }
                     }
-                }
-                else
-                {
+
+                } else {
                     showBannerState(
                         getString(R.string.banner_message_location_error),
-                        BannerType.ERROR)
+                        BannerType.ERROR
+                    )
                 }
 
             }.addOnFailureListener {

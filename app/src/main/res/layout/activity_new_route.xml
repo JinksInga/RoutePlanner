@@ -31,7 +31,6 @@
             android:id="@+id/scrollView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:clipToPadding="false"
             android:fillViewport="true"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
@@ -43,7 +42,7 @@
 
                 <!-- CABECERA DE PANTALLA -->
                 <TextView
-                    android:id="@+id/textView"
+                    android:id="@+id/tvHeaderTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -51,11 +50,11 @@
                     android:textColor="@color/rp_text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@+id/materialCardView3"
+                    app:layout_constraintStart_toStartOf="@+id/cardRouteName"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
-                    android:id="@+id/textView2"
+                    android:id="@+id/tvHeaderSubtitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -63,15 +62,15 @@
                     android:text="@string/comment_let_us_plan_your_route"
                     android:textColor="@color/rp_text_secondary"
                     android:textSize="14sp"
-                    app:layout_constraintEnd_toEndOf="@+id/materialCardView3"
-                    app:layout_constraintStart_toStartOf="@+id/materialCardView3"
-                    app:layout_constraintTop_toBottomOf="@+id/textView" />
+                    app:layout_constraintEnd_toEndOf="@+id/cardRouteName"
+                    app:layout_constraintStart_toStartOf="@+id/cardRouteName"
+                    app:layout_constraintTop_toBottomOf="@+id/tvHeaderTitle" />
 
                 <!-- ========================================== -->
                 <!-- SECCIÓN 1: NOMBRE DE LA RUTA               -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/materialCardView3"
+                    android:id="@+id/cardRouteName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -82,7 +81,7 @@
                     app:cardElevation="0dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView2"
+                    app:layout_constraintTop_toBottomOf="@+id/tvHeaderSubtitle"
                     app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
                     app:strokeWidth="1dp">
@@ -138,7 +137,7 @@
                 <!-- SECCIÓN 2: PUNTO DE PARTIDA                -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/materialCardView2"
+                    android:id="@+id/cardStartingPoint"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -149,7 +148,7 @@
                     app:cardElevation="0dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/materialCardView3"
+                    app:layout_constraintTop_toBottomOf="@+id/cardRouteName"
                     app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
                     app:strokeWidth="1dp">
@@ -163,7 +162,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp"
+                            android:layout_marginBottom="10dp"
                             android:letterSpacing="0.05"
                             android:text="@string/title_starting_point"
                             android:textAllCaps="true"
@@ -262,6 +261,34 @@
 
                         </LinearLayout>
 
+                        <!-- SEPARADOR INTERNO -->
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="2dp"
+                            android:layout_marginVertical="16dp"
+                            android:alpha="0.5"
+                            android:background="@color/rp_outline" />
+
+                        <!-- OPCIÓN REGRESO AL ORIGEN -->
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:letterSpacing="0.05"
+                            android:text="@string/title_return_to_origin"
+                            android:textAllCaps="true"
+                            android:textColor="@color/rp_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchReturnToOrigin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/comment_return_to_origin"
+                            android:textColor="@color/rp_text_secondary"
+                            android:textSize="14sp" />
+
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
@@ -270,7 +297,7 @@
                 <!-- SECCIÓN 3: CONFIGURACIÓN DE LA RUTA        -->
                 <!-- ========================================== -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/materialCardView"
+                    android:id="@+id/cardRouteConfig"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -283,7 +310,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/materialCardView2"
+                    app:layout_constraintTop_toBottomOf="@+id/cardStartingPoint"
                     app:layout_constraintVertical_bias="0.0"
                     app:layout_constraintWidth_max="480dp"
                     app:strokeColor="@color/rp_outline"
@@ -334,60 +361,7 @@
                             android:layout_marginTop="8dp"
                             android:text="@string/comment_optimization_method"
                             android:textColor="@color/rp_text_secondary"
-                            android:textSize="12sp" />
-
-                        <!-- SEPARADOR INTERNO -->
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginVertical="16dp"
-                            android:alpha="0.5"
-                            android:background="@color/rp_outline" />
-
-                        <!-- OPCIÓN REGRESO AL ORIGEN -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/title_return_to_origin"
-                                    android:textColor="@color/rp_text_primary"
-                                    android:textSize="15sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="3dp"
-                                    android:text="@string/comment_return_to_origin"
-                                    android:textColor="@color/rp_text_secondary"
-                                    android:textSize="12sp" />
-
-                            </LinearLayout>
-
-                            <com.google.android.material.switchmaterial.SwitchMaterial
-                                android:id="@+id/switchReturnToOrigin"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:contentDescription="@string/content_description_return_to_origin"
-                                android:textOff="@string/text_return_origin_switch_off"
-                                android:textOn="@string/text_return_origin_switch_on"
-                                app:showText="true"
-                                app:switchTextAppearance="@style/SwitchTextAppearance"
-                                app:thumbTextPadding="3dp" />
-
-                        </LinearLayout>
+                            android:textSize="14sp" />
 
                     </LinearLayout>
 
@@ -406,7 +380,7 @@
         android:layout_margin="16dp"
         android:text="@string/fab_select_destinations"
         android:textColor="@android:color/white"
-        app:backgroundTint="@color/rp_primary"
+        app:backgroundTint="@color/rp_fab_translucent"
         app:icon="@drawable/ic_arrow_forward_24"
         app:iconGravity="end"
         app:iconTint="@android:color/white"

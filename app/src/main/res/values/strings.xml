@@ -9,6 +9,11 @@
     <string name="text_start">COMENZAR</string>
     <string name="text_return_origin_switch_on">SI</string>
     <string name="text_return_origin_switch_off">NO</string>
+    <string name="text_nav_google_maps">Google Maps</string>
+    <string name="text_nav_waze">Waze</string>
+    <string name="text_opt_greedy_nearest">Greedy (destino más cercano)</string>
+    <string name="text_opt_google_routes">Google Routes API</string>
+    <string name="text_app_version_format">Versión %s</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>
@@ -27,6 +32,7 @@
     <!-- FloatingActionButton -->
     <string name="fab_select_destinations">Seleccionar destinos</string>
     <string name="fab_calculate_route">Calcular ruta</string>
+    <string name="fab_add_stop">Añadir parada</string>
 
     <!-- Títulos -->
     <string name="title_new_route">Nueva ruta</string>
@@ -45,6 +51,12 @@
     <string name="title_select_destinations">Seleccionar destinos</string>
     <string name="title_places_to_visit">¿Qué lugares vas a visitar?</string>
     <string name="title_select_single_address">Selecciona una dirección</string>
+    <string name="title_navigation">Navegación</string>
+    <string name="title_default_navigation_app">Aplicación de navegación predeterminada</string>
+    <string name="title_route_optimization">Optimización de rutas</string>
+    <string name="title_location">Ubicación</string>
+    <string name="title_address_country">País para buscar direcciones</string>
+    <string name="title_app_info">Información de la aplicación</string>
 
     <!-- Menús -->
     <string name="menu_search_select_destinations">Buscar</string>
@@ -62,24 +74,36 @@
     <string name="comment_return_to_origin">Añadir el regreso al origen como último tramo después de completar las entregas.</string>
     <string name="comment_select_destinations">Selecciona las direcciones para la nueva ruta.</string>
     <string name="comment_no_destinations">Todavía no tienes direcciones guardadas.\n\nAñade destinos desde el apartado Direcciones.</string>
-
+    <string name="comment_return_to_origin_default">Activa esta opción para que las nuevas rutas incluyan por defecto el regreso al origen.</string>
+    <string name="comment_address_country">Limita las sugerencias al buscar o introducir direcciones.</string>
 
     <!-- Content Description -->
     <string name="content_description_return">Volver</string>
     <string name="content_description_map_with_navigation_route">Mapa con ruta de navegación</string>
     <string name="content_description_gps_status">Estado del GPS</string>
     <string name="content_description_direction_starting_point">Dirección del punto de partida</string>
-    <string name="content_description_add_stop">Añadir parada</string>
     <string name="content_description_return_to_origin">Activar o desactivar el regreso al punto de partida</string>
 
     <!-- Array de opciones de optimización -->
     <string name="optimization_options_nearest_stop">Parada más cercana</string>
     <string name="optimization_options_global_optimization">Optimización global (Google Routes)</string>
-
     <string-array name="optimization_options_array">
         <item>@string/optimization_options_nearest_stop</item>
         <item>@string/optimization_options_global_optimization</item>
     </string-array>
+
+    <!-- Array de paises para las direcciones -->
+    <string name="country_spain">España</string>
+    <string name="country_peru">Perú</string>
+    <string name="country_united_kingdom">Reino Unido</string>
+    <string name="country_united_states">Estados Unidos</string>
+    <string-array name="address_countries">
+        <item>@string/country_spain</item>
+        <item>@string/country_peru</item>
+        <item>@string/country_united_kingdom</item>
+        <item>@string/country_united_states</item>
+    </string-array>
+
 
     <!-- TEXTO PARA LOS ACTIVITIES  -->
     <!-- __________________________ -->
@@ -95,6 +119,8 @@
     <string name="banner_message_location_error">No se pudo obtener la ubicación. Comprueba que el GPS está activado.</string>
     <string name="banner_message_permission_denied">No tenemos permiso para acceder a la ubicación.</string>
     <string name="banner_message_address_not_found">No se pudo identificar la dirección seleccionada</string>
+    <string name="banner_message_origin_address_unavailable">No se pudo determinar la dirección del punto de partida.
+        \nComprueba tu conexión a Internet e inténtalo de nuevo.</string>
     <string name="banner_message_google_no_coordinates">Google no ha devuelto las coordenadas</string>
     <string name="banner_message_starting_point_selected">Punto de partida seleccionado.</string>
 
@@ -105,13 +131,14 @@
     <string name="location_current_format">Ubicación actual:\n%s</string>
     <string name="location_manual_format">Dirección manual:\n%s</string>
 
-    <!-- Errores de validación y cálculo -->
+    <!-- Mensajes de estado, errores de validación y cálculo -->
     <string name="error_text_min_two_destinations">Selecciona al menos dos destinos</string>
     <string name="error_edittext_route_name_required">Introduce un nombre para la ruta.</string>
     <string name="error_missing_route_data">Faltan datos del punto de partida o de la ruta.</string>
     <string name="error_selected_destinations_not_found">No se han encontrado los destinos seleccionados.</string>
     <string name="error_sorting_destinations">No se han podido ordenar todos los destinos.</string>
     <string name="error_calculating_route">Error al calcular la ruta: %s</string>
+    <string name="error_address_country_not_found">No se pudo identificar el país seleccionado.</string>
 
     <!-- Advertencias -->
     <string name="warning_global_optimization_unavailable">La optimización global todavía no está disponible.</string>
