@@ -1,54 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:background="#F5F7FA">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/rp_background">
 
-    <TextView
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Mis direcciones"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#183153"
-        android:layout_marginBottom="20dp"/>
+        android:background="@color/rp_surface"
+        android:fitsSystemWindows="true">
 
-    <EditText
-        android:id="@+id/etSearch"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:elevation="2dp"
+            app:menu="@menu/menu_search_address"
+            app:navigationContentDescription="@string/abc_action_bar_up_description"
+            app:navigationIcon="@drawable/ic_arrow_back_24"
+            app:navigationIconTint="@color/rp_text_primary"
+            app:title="@string/title_my_addresses"
+            app:titleTextColor="@color/rp_text_primary" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <FrameLayout
         android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDestinations"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="88dp"
+            tools:listitem="@layout/item_destination" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:padding="24dp"
+            android:text="@string/text_empty_saved_destinations"
+            android:textAlignment="center"
+            android:textColor="@color/rp_text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- BOTÓN FLOTANTE EXTENDIDO -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabAddAddress"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:hint="Buscar dirección..."
-        android:singleLine="true"
-        android:inputType="text"
-        android:drawableStart="@android:drawable/ic_menu_search"
-        android:padding="12dp"
-        android:background="@android:drawable/edit_text"/>
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="@string/btn_add_address"
+        android:textColor="@android:color/white"
+        app:backgroundTint="@color/rp_fab_translucent"
+        app:icon="@drawable/ic_add_24"
+        app:iconGravity="end"
+        app:iconTint="@android:color/white" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDestinations"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="16dp"/>
-
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Todavía no tienes direcciones guardadas."
-        android:textAlignment="center"
-        android:textColor="#607080"
-        android:visibility="gone"
-        android:padding="20dp"/>
-
-    <Button
-        android:id="@+id/btnAddDestination"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Añadir dirección"
-        android:layout_marginTop="12dp"/>
-
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

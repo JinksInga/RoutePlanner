@@ -8,11 +8,7 @@
     android:layout_marginBottom="2dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/rp_surface"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/rp_outline"
-    app:strokeWidth="1dp">
+    app:strokeColor="@color/rp_outline">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -34,7 +30,7 @@
             app:layout_constraintEnd_toStartOf="@+id/cbSelectDestination"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="NOMBRE DEL COMERCIO" />
+            tools:text="Nombre del comercio" />
 
         <!-- CHECKBOX (Derecha) -->
         <TextView

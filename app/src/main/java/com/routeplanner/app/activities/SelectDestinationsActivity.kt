@@ -151,11 +151,11 @@ class SelectDestinationsActivity : AppCompatActivity() {
         }
 
         // Inflar el menú de búsqueda.
-        binding.toolbar.inflateMenu(R.menu.menu_select_destinations)
+        binding.toolbar.inflateMenu(R.menu.menu_search_address)
 
         // Obtener el elemento de búsqueda.
         val searchItem = binding.toolbar.menu.findItem(
-            R.id.action_search_destinations
+            R.id.action_search_address
         )
 
         val searchView = searchItem.actionView as SearchView
@@ -249,7 +249,7 @@ class SelectDestinationsActivity : AppCompatActivity() {
     private fun renderDestinationCount(count: Int, errorMessage: String? = null) {
         if (errorMessage != null) {
             binding.cardDestinationCount.setCardBackgroundColor(
-                ContextCompat.getColor(this, R.color.md_theme_error)
+                ContextCompat.getColor(this, R.color.rp_error)
             )
             binding.tvDestinationCount.apply {
                 text = errorMessage
@@ -326,14 +326,14 @@ class SelectDestinationsActivity : AppCompatActivity() {
         if (singleSelectionMode) {
             binding.toolbar.title = getString(R.string.title_select_single_address)
             binding.fabCalculateRoute.visibility = View.GONE
-            binding.btnAddDestination.visibility = View.VISIBLE
+            binding.btnAddAddress.visibility = View.VISIBLE
         } else {
             binding.fabCalculateRoute.setOnClickListener {
                 calculateRoute()
             }
         }
 
-        binding.btnAddDestination.setOnClickListener {
+        binding.btnAddAddress.setOnClickListener {
 
             val intent = Intent(
                 this,
@@ -410,7 +410,7 @@ class SelectDestinationsActivity : AppCompatActivity() {
                 if (selectedDestinations.isEmpty()) {
                     showMessageSnackbar(
                         message = getString(R.string.error_selected_destinations_not_found),
-                        backgroundColorRes = R.color.md_theme_error,
+                        backgroundColorRes = R.color.rp_error,
                         textColorRes = R.color.md_theme_onError,
                         iconRes = R.drawable.ic_error_24
                     )
@@ -444,7 +444,7 @@ class SelectDestinationsActivity : AppCompatActivity() {
                 if (optimizedRoute.size != selectedDestinations.size) {
                     showMessageSnackbar(
                         message = getString(R.string.error_sorting_destinations),
-                        backgroundColorRes = R.color.md_theme_error,
+                        backgroundColorRes = R.color.rp_error,
                         textColorRes = R.color.md_theme_onError,
                         iconRes = R.drawable.ic_error_24
                     )
@@ -513,7 +513,7 @@ class SelectDestinationsActivity : AppCompatActivity() {
                         R.string.error_calculating_route,
                         e.localizedMessage ?: ""
                     ),
-                    backgroundColorRes = R.color.md_theme_error,
+                    backgroundColorRes = R.color.rp_error,
                     textColorRes = R.color.md_theme_onError,
                     iconRes = R.drawable.ic_error_24,
                     actionLabel = getString(R.string.fab_calculate_route),

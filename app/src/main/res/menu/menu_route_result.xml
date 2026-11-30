@@ -5,7 +5,7 @@
     <item
         android:id="@+id/action_edit_route"
         android:title="Modificar ruta"
-        android:icon="@drawable/ic_edit_24"
+        android:icon="@drawable/ic_edit_route_24"
         app:showAsAction="ifRoom" />
 
     <item

@@ -35,6 +35,9 @@
     <string name="title_address_country">Country to search for addresses</string>
     <string name="title_app_info">Application information</string>
     <string name="menu_search_select_destinations">Search</string>
+    <string name="menu_edit_address">Edit</string>
+    <string name="menu_open_in_navigation">Open in navigation</string>
+    <string name="menu_delete_address">Delete</string>
     <string name="comment_intelligent_route_management">INTELLIGENT ROUTE MANAGEMENT</string>
     <string name="comment_plan_new_route">Plan a new route</string>
     <string name="comment_resume_your_journey">Resume your journey</string>
@@ -54,6 +57,7 @@
     <string name="content_description_direction_starting_point">Direction of the starting point</string>
     <string name="fab_add_stop">Add stop</string>
     <string name="content_description_return_to_origin">Activate or deactivate return to starting point.</string>
+    <string name="content_description_more_options">More options</string>
     <string name="optimization_options_nearest_stop">Nearest stop</string>
     <string name="optimization_options_global_optimization">Global optimization (Google Routes)</string>
     <string name="country_spain">Spain</string>
@@ -101,5 +105,6 @@
     <string name="text_opt_greedy_nearest">Greedy (nearest destination)</string>
     <string name="text_opt_google_routes">Google Routes API</string>
     <string name="text_app_version_format">Version %s</string>
+    <string name="text_empty_saved_destinations">You don\'t have any saved addresses yet.</string>
 
 </resources>

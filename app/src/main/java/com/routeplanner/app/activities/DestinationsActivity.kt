@@ -3,32 +3,33 @@ package com.routeplanner.app.activities
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.routeplanner.app.data.database.RouteDatabase
-import com.routeplanner.app.data.database.entity.DestinationEntity
-import com.routeplanner.app.databinding.ActivityDestinationsBinding
-import com.routeplanner.app.repository.DestinationRepository
-import com.routeplanner.app.adapters.DestinationAdapter
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import com.routeplanner.app.BuildConfig
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.widget.PlaceAutocomplete
+import com.routeplanner.app.BuildConfig
+import com.routeplanner.app.R
+import com.routeplanner.app.adapters.DestinationAdapter
+import com.routeplanner.app.data.database.RouteDatabase
+import com.routeplanner.app.data.database.entity.DestinationEntity
+import com.routeplanner.app.databinding.ActivityDestinationsBinding
 import com.routeplanner.app.preferences.RoutePreferences
+import com.routeplanner.app.repository.DestinationRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
-class DestinationsActivity : Activity()
-{
+class DestinationsActivity : Activity() {
+
     companion object {
         const val EXTRA_RETURN_AFTER_ADD = "returnAfterAdd"
         const val EXTRA_CREATED_DESTINATION_ID = "createdDestinationId"
@@ -44,8 +45,8 @@ class DestinationsActivity : Activity()
     private val activityScope =
         CoroutineScope(Dispatchers.Main + SupervisorJob())
 
-    private var allDestinations =
-        listOf<DestinationEntity>()
+    private var allDestinations = listOf<DestinationEntity>()
+    private var currentQuery: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,11 +64,9 @@ class DestinationsActivity : Activity()
         placesClient = Places.createClient(this)
 
         val database = RouteDatabase.getDatabase(this)
+        repository = DestinationRepository(database.destinationDao())
 
-        repository = DestinationRepository(
-            database.destinationDao()
-        )
-
+        configureToolbar()
         configureRecyclerView()
         configureButtons()
         configureSearch()
@@ -75,6 +74,12 @@ class DestinationsActivity : Activity()
 
         if (intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)) {
             launchNewDestinationAutocomplete()
+        }
+    }
+
+    private fun configureToolbar() {
+        binding.toolbar.setNavigationOnClickListener {
+            finish()
         }
     }
 
@@ -89,6 +94,9 @@ class DestinationsActivity : Activity()
             },
             onDelete = { destination ->
                 confirmDelete(destination)
+            },
+            onOpenInNavigation = { destination ->
+                openDestinationInNavigation(destination)
             }
         )
 
@@ -97,12 +105,42 @@ class DestinationsActivity : Activity()
     }
 
     private fun configureButtons() {
-
-        binding.btnAddDestination.setOnClickListener {
+        binding.fabAddAddress.setOnClickListener {
             launchAutocomplete(null)
         }
     }
 
+    private fun openDestinationInNavigation(destination: DestinationEntity) {
+        val navigationApp = getSharedPreferences(
+            "route_preferences",
+            MODE_PRIVATE
+        ).getString("navigation_app", "GOOGLE_MAPS")
+
+        val label = Uri.encode(
+            destination.name?.takeIf { it.isNotBlank() } ?: destination.address
+        )
+
+        val uri = when (navigationApp) {
+            "WAZE" -> Uri.parse(
+                "https://waze.com/ul?ll=${destination.latitude},${destination.longitude}&q=$label&navigate=yes"
+            )
+            else -> Uri.parse(
+                "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=driving"
+            )
+        }
+
+        val intent = Intent(Intent.ACTION_VIEW, uri)
+
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_no_navigation_app),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     private fun launchAutocomplete(destination: DestinationEntity?) {
         pendingDestination = destination
@@ -111,80 +149,55 @@ class DestinationsActivity : Activity()
             val countryCode = RoutePreferences.getAddressCountry(this)
             val intent = PlaceAutocomplete.createIntent(this) {
                 setCountries(listOf(countryCode))
-
-                // Si estamos editando, cargar la dirección anterior.
                 setInitialQuery(destination?.address ?: "")
             }
 
-            startActivityForResult(
-                intent,
-                AUTOCOMPLETE_REQUEST_CODE
-            )
-
+            startActivityForResult(intent, AUTOCOMPLETE_REQUEST_CODE)
         } catch (e: Exception) {
             Toast.makeText(
                 this,
-                "No se pudo abrir Google Places: ${e.message}",
+                getString(R.string.error_open_places, e.message ?: ""),
                 Toast.LENGTH_LONG
             ).show()
         }
     }
 
-
     private fun observeDestinations() {
-
         activityScope.launch {
             repository.getAllDestinations().collect { destinations ->
-
                 allDestinations = destinations
-
-                filterDestinations(
-                    binding.etSearch.text.toString()
-                )
+                filterDestinations(currentQuery)
             }
         }
     }
 
     private fun configureSearch() {
+        val searchItem = binding.toolbar.menu.findItem(R.id.action_search_address)
+        val searchView = searchItem?.actionView as? SearchView
 
-        binding.etSearch.addTextChangedListener(
-            object : TextWatcher {
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {}
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                    filterDestinations(s.toString())
-                }
-
-                override fun afterTextChanged(s: Editable?) {}
+        searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                currentQuery = query.orEmpty()
+                filterDestinations(currentQuery)
+                searchView.clearFocus()
+                return true
             }
-        )
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                currentQuery = newText.orEmpty()
+                filterDestinations(currentQuery)
+                return true
+            }
+        })
     }
 
     private fun filterDestinations(query: String) {
-
         val filtered = allDestinations.filter { destination ->
-
-            destination.address.contains(
-                query,
-                ignoreCase = true
-            ) || destination.name.orEmpty().contains(
-                query,
-                ignoreCase = true
-            )
+            destination.address.contains(query, ignoreCase = true) ||
+                    destination.name.orEmpty().contains(query, ignoreCase = true)
         }
 
-        adapter.updateData(filtered)
+        adapter.submitList(filtered)
 
         binding.tvEmpty.visibility =
             if (filtered.isEmpty()) android.view.View.VISIBLE
@@ -196,32 +209,25 @@ class DestinationsActivity : Activity()
 
         binding.tvEmpty.text =
             if (allDestinations.isEmpty()) {
-                "Todavía no tienes direcciones guardadas."
+                getString(R.string.empty_saved_destinations)
             } else {
-                "No se encontraron destinos."
+                getString(R.string.empty_search_destinations)
             }
     }
 
-    private fun confirmDelete(
-        destination: DestinationEntity
-    ) {
-
+    private fun confirmDelete(destination: DestinationEntity) {
         AlertDialog.Builder(this)
-            .setTitle("Eliminar dirección")
+            .setTitle(getString(R.string.dialog_delete_destination_title))
             .setMessage(
-                "¿Deseas eliminar esta dirección?\n\n" +
-                        destination.address
+                getString(R.string.dialog_delete_destination_message, destination.address)
             )
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Eliminar") { _, _ ->
-
+            .setNegativeButton(getString(R.string.action_cancel), null)
+            .setPositiveButton(getString(R.string.action_delete)) { _, _ ->
                 activityScope.launch {
-
                     repository.delete(destination)
-
                     Toast.makeText(
                         this@DestinationsActivity,
-                        "Dirección eliminada",
+                        getString(R.string.toast_destination_deleted),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -229,17 +235,17 @@ class DestinationsActivity : Activity()
             .show()
     }
 
-    override fun onDestroy()
-    {
+    override fun onDestroy() {
         super.onDestroy()
         activityScope.cancel()
     }
 
     @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int,
-                                  resultCode: Int,
-                                  data: Intent?)
-    {
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode != AUTOCOMPLETE_REQUEST_CODE) {
@@ -247,12 +253,10 @@ class DestinationsActivity : Activity()
         }
 
         if (resultCode != RESULT_OK || data == null) {
-
             if (intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)) {
                 setResult(RESULT_CANCELED)
                 finish()
             }
-
             return
         }
 
@@ -261,14 +265,13 @@ class DestinationsActivity : Activity()
         if (prediction == null) {
             Toast.makeText(
                 this,
-                "No se pudo identificar el lugar seleccionado",
+                getString(R.string.toast_place_not_identified),
                 Toast.LENGTH_SHORT
             ).show()
             return
         }
 
-        val sessionToken =
-            PlaceAutocomplete.getSessionTokenFromIntent(data)
+        val sessionToken = PlaceAutocomplete.getSessionTokenFromIntent(data)
 
         val placeFields = listOf(
             Place.Field.FORMATTED_ADDRESS,
@@ -284,7 +287,6 @@ class DestinationsActivity : Activity()
 
         placesClient.fetchPlace(request)
             .addOnSuccessListener { response ->
-
                 val place = response.place
                 val address = place.formattedAddress
                     ?: prediction.getFullText(null).toString()
@@ -294,7 +296,7 @@ class DestinationsActivity : Activity()
                 if (location == null) {
                     Toast.makeText(
                         this,
-                        "Google no ha devuelto las coordenadas",
+                        getString(R.string.toast_missing_coordinates),
                         Toast.LENGTH_SHORT
                     ).show()
                     return@addOnSuccessListener
@@ -309,7 +311,7 @@ class DestinationsActivity : Activity()
             .addOnFailureListener { exception ->
                 Toast.makeText(
                     this,
-                    "Error al consultar el lugar: ${exception.message}",
+                    getString(R.string.error_fetch_place, exception.message ?: ""),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -323,7 +325,7 @@ class DestinationsActivity : Activity()
         val destination = pendingDestination
 
         val input = EditText(this).apply {
-            hint = "Nombre del destino (opcional)"
+            hint = getString(R.string.hint_destination_name_optional)
             setSingleLine(true)
             setText(destination?.name.orEmpty())
         }
@@ -331,17 +333,17 @@ class DestinationsActivity : Activity()
         val dialog = AlertDialog.Builder(this)
             .setTitle(
                 if (destination == null) {
-                    "Nuevo destino"
+                    getString(R.string.dialog_new_destination_title)
                 } else {
-                    "Modificar destino"
+                    getString(R.string.dialog_edit_destination_title)
                 }
             )
-            .setMessage("Dirección seleccionada:\n\n$address")
+            .setMessage(getString(R.string.dialog_selected_address_message, address))
             .setView(input)
-            .setNegativeButton("Cancelar") { _, _ ->
+            .setNegativeButton(getString(R.string.action_cancel)) { _, _ ->
                 pendingDestination = null
             }
-            .setPositiveButton("Guardar", null)
+            .setPositiveButton(getString(R.string.action_save), null)
             .create()
 
         dialog.setOnCancelListener {
@@ -349,18 +351,14 @@ class DestinationsActivity : Activity()
         }
 
         dialog.setOnShowListener {
-
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener {
-
                     val name = input.text.toString()
                         .trim()
                         .takeIf { it.isNotEmpty() }
 
                     activityScope.launch {
-
                         if (destination == null) {
-
                             val newDestinationId = repository.insert(
                                 DestinationEntity(
                                     address = address,
@@ -372,7 +370,7 @@ class DestinationsActivity : Activity()
 
                             Toast.makeText(
                                 this@DestinationsActivity,
-                                "Destino guardado correctamente",
+                                getString(R.string.toast_destination_saved),
                                 Toast.LENGTH_SHORT
                             ).show()
 
@@ -391,9 +389,7 @@ class DestinationsActivity : Activity()
                                 setResult(RESULT_OK, resultIntent)
                                 finish()
                             }
-
                         } else {
-
                             repository.update(
                                 destination.copy(
                                     address = address,
@@ -405,7 +401,7 @@ class DestinationsActivity : Activity()
 
                             Toast.makeText(
                                 this@DestinationsActivity,
-                                "Destino modificado correctamente",
+                                getString(R.string.toast_destination_updated),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -418,5 +414,4 @@ class DestinationsActivity : Activity()
 
         dialog.show()
     }
-
 }

@@ -12,7 +12,6 @@
     <color name="md_theme_onTertiary">#3F2844</color>
     <color name="md_theme_tertiaryContainer">#573E5C</color>
     <color name="md_theme_onTertiaryContainer">#FAD8FD</color>
-    <color name="md_theme_error">#FFB4AB</color>
     <color name="md_theme_onError">#690005</color>
     <color name="md_theme_errorContainer">#93000A</color>
     <color name="md_theme_onErrorContainer">#FFDAD6</color>
@@ -162,6 +161,7 @@
     <!-- Estados y acentos -->
     <color name="rp_success">#81C784</color>
     <color name="rp_destination">#FF7777</color>
+    <color name="rp_error">#FFB4AB</color>
 
     <!-- Bordes y separadores -->
     <color name="rp_outline">#45617F</color>

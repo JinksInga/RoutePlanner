@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_open_in_navigation"
+        android:icon="@drawable/ic_navigation_24"
+        android:title="@string/menu_open_in_navigation" />
+
+    <item
+        android:id="@+id/action_edit_destination"
+        android:icon="@drawable/ic_edit_24"
+        android:title="@string/menu_edit_address" />
+
+    <item
+        android:id="@+id/action_delete_destination"
+        android:icon="@drawable/ic_delete_24"
+        android:title="@string/menu_delete_address" />
+
+</menu>

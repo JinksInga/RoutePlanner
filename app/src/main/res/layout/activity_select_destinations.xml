@@ -64,7 +64,7 @@
 
             <!-- BOTÓN AÑADIR DIRECCIÓN -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddDestination"
+                android:id="@+id/btnAddAddress"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
