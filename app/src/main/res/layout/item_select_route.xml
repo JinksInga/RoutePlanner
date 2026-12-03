@@ -1,71 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    app:cardBackgroundColor="#FFFFFF">
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/rp_outline">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="wrap_content">
 
         <TextView
             android:id="@+id/tvRouteName"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Nombre de la ruta"
-            android:textColor="#183153"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvRouteStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Ruta pausada"
-            android:textColor="#B7791F"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/rp_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@+id/btnMoreOptions"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Nombre de la ruta" />
 
         <TextView
             android:id="@+id/tvRouteProgress"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="5 paradas · 2 completadas"
-            android:textColor="#64748B"
-            android:textSize="14sp" />
+            android:layout_marginTop="4dp"
+            android:textColor="@color/rp_text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toStartOf="@+id/btnMoreOptions"
+            app:layout_constraintStart_toStartOf="@+id/tvRouteName"
+            app:layout_constraintTop_toBottomOf="@+id/tvRouteName"
+            tools:text="Paradas completadas: 0 de 0" />
 
-        <Button
-            android:id="@+id/btnEditRoute"
-            android:layout_width="match_parent"
+        <ImageButton
+            android:id="@+id/btnMoreOptions"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="16dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/content_description_more_options"
+            android:src="@drawable/ic_more_vert_24"
+            app:layout_constraintBottom_toBottomOf="@+id/tvRouteProgress"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/tvRouteName"
+            app:tint="@color/rp_text_secondary" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/dividerRouteInfo"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="2dp"
+            app:dividerColor="@color/rp_outline"
+            app:layout_constraintEnd_toEndOf="@+id/tvRouteAction"
+            app:layout_constraintStart_toStartOf="@+id/tvRouteName"
+            app:layout_constraintTop_toBottomOf="@+id/tvRouteProgress" />
+
+        <TextView
+            android:id="@+id/tvRouteStatus"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Modificar ruta"
-            android:layout_marginTop="8dp" />
+            android:layout_marginEnd="8dp"
+            android:textColor="@color/md_theme_tertiary_mediumContrast"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/tvRouteAction"
+            app:layout_constraintEnd_toStartOf="@+id/tvRouteAction"
+            app:layout_constraintStart_toStartOf="@+id/tvRouteName"
+            app:layout_constraintTop_toTopOf="@+id/tvRouteAction"
+            tools:text="Estado de la ruta" />
 
-        <Button
-            android:id="@+id/btnDeleteRoute"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tvRouteAction"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Eliminar ruta"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#C62828" />
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_route_action_pill"
+            android:clickable="false"
+            android:focusable="false"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/dividerRouteInfo"
+            tools:text="Abrir / Reanudar" />
 
-        <Button
-            android:id="@+id/btnSelectRoute"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
-            android:text="Continuar ruta" />
-
-    </LinearLayout>
-
-</androidx.cardview.widget.CardView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

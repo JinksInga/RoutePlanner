@@ -139,7 +139,7 @@ class SelectRouteActivity : AppCompatActivity() {
                     )
                 }
 
-                adapter.updateRoutes(routeItems)
+                adapter.submitList(routeItems)
 
                 binding.tvEmptyRoutes.visibility = View.GONE
                 binding.rvCurrentRoutes.visibility = View.VISIBLE

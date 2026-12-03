@@ -15,6 +15,7 @@
     <string name="text_opt_google_routes">Google Routes API</string>
     <string name="text_app_version_format">Versión %s</string>
     <string name="text_empty_saved_destinations">Todavía no tienes direcciones guardadas.</string>
+    <string name="text_empty_pending_routes">No hay rutas pendientes de finalizar.</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>
@@ -58,12 +59,15 @@
     <string name="title_location">Ubicación</string>
     <string name="title_address_country">País para buscar direcciones</string>
     <string name="title_app_info">Información de la aplicación</string>
+    <string name="title_select_route">Seleccionar una ruta</string>
 
     <!-- Menús -->
     <string name="menu_search_select_destinations">Buscar</string>
     <string name="menu_open_in_navigation">Abrir en navegación</string>
-    <string name="menu_edit_address">Modificar</string>
-    <string name="menu_delete_address">Eliminar</string>
+    <string name="menu_edit_address">Modificar dirección</string>
+    <string name="menu_delete_address">Eliminar dirección</string>
+    <string name="menu_edit_route">Modificar ruta</string>
+    <string name="menu_delete_route">Eliminar ruta</string>
 
     <!-- Comentarios -->
     <string name="comment_intelligent_route_management">GESTIÓN INTELIGENTE DE RUTAS</string>
@@ -156,7 +160,6 @@
     <!-- Confirmaciones Advertencias -->
     <!-- Confirmaciones Advertencias -->
     <string name="error_open_places">No se pudo abrir Google Places: %1$s</string>
-    <string name="empty_saved_destinations">Todavía no tienes direcciones guardadas.</string>
     <string name="empty_search_destinations">No se encontraron destinos.</string>
 
     <string name="dialog_delete_destination_title">Eliminar dirección</string>
@@ -178,5 +181,11 @@
     <string name="toast_destination_updated">Destino modificado correctamente</string>
 
     <string name="toast_no_navigation_app">No hay ninguna aplicación de mapas o navegación disponible</string>
+
+    <string name="action_open_route">Abrir</string>
+    <string name="route_status_active">Estado : En curso</string>
+    <string name="route_status_paused">Estado : Pausada</string>
+    <string name="route_progress_format">Paradas completadas: %1$d de %2$d</string>
+    <string name="action_resume_route">Reanudar</string>
 
 </resources>

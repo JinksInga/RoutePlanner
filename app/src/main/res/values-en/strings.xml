@@ -7,6 +7,7 @@
     <string name="text_optimizes">Optimizes</string>
     <string name="text_return_origin_switch_on">YES</string>
     <string name="text_return_origin_switch_off">NO</string>
+    <string name="text_empty_pending_routes">There are no routes pending completion.</string>
     <string name="hint_route_name_example">Example: Morning route</string>
     <string name="btn_current_location">Current location</string>
     <string name="btn_manual_steering">Manual steering</string>
@@ -34,10 +35,13 @@
     <string name="title_location">Location</string>
     <string name="title_address_country">Country to search for addresses</string>
     <string name="title_app_info">Application information</string>
+    <string name="title_select_route">Select a route</string>
     <string name="menu_search_select_destinations">Search</string>
-    <string name="menu_edit_address">Edit</string>
+    <string name="menu_edit_address">Edit address</string>
     <string name="menu_open_in_navigation">Open in navigation</string>
-    <string name="menu_delete_address">Delete</string>
+    <string name="menu_delete_address">Delete address</string>
+    <string name="menu_edit_route">Edit route</string>
+    <string name="menu_delete_route">Delete route</string>
     <string name="comment_intelligent_route_management">INTELLIGENT ROUTE MANAGEMENT</string>
     <string name="comment_plan_new_route">Plan a new route</string>
     <string name="comment_resume_your_journey">Resume your journey</string>
@@ -51,6 +55,7 @@
     <string name="comment_select_destinations">Select the directions for the new route.</string>
     <string name="comment_no_destinations">You don\'t have any saved addresses yet.\n\nAdd destinations from the Addresses section.</string>
     <string name="content_description_return">Return</string>
+    <string name="action_open_route">Open route</string>
     <string name="content_description_map_with_navigation_route">Map with navigation route</string>
     <string name="text_start">START</string>
     <string name="content_description_gps_status">GPS status</string>

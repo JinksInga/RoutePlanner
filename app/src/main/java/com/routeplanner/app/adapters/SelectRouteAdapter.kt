@@ -1,10 +1,19 @@
 package com.routeplanner.app.adapters
 
+import android.os.Build
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.ImageButton
+import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.routeplanner.app.R
 import com.routeplanner.app.data.database.entity.RouteEntity
@@ -19,19 +28,14 @@ class SelectRouteAdapter(
     private val onSelectRoute: (RouteEntity) -> Unit,
     private val onEditRoute: (RouteEntity) -> Unit,
     private val onDeleteRoute: (RouteEntity) -> Unit
-) : RecyclerView.Adapter<SelectRouteAdapter.RouteViewHolder>() {
+) : ListAdapter<RouteSelectionItem, SelectRouteAdapter.RouteViewHolder>(RouteSelectionDiffCallback()) {
 
-    private val routes = mutableListOf<RouteSelectionItem>()
-
-    class RouteViewHolder(itemView: View) :
-        RecyclerView.ViewHolder(itemView) {
-
+    class RouteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvRouteName: TextView = itemView.findViewById(R.id.tvRouteName)
         val tvRouteStatus: TextView = itemView.findViewById(R.id.tvRouteStatus)
         val tvRouteProgress: TextView = itemView.findViewById(R.id.tvRouteProgress)
-        val btnSelectRoute: Button = itemView.findViewById(R.id.btnSelectRoute)
-        val btnEditRoute: Button = itemView.findViewById(R.id.btnEditRoute)
-        val btnDeleteRoute: Button = itemView.findViewById(R.id.btnDeleteRoute)
+        val tvRouteAction: TextView = itemView.findViewById(R.id.tvRouteAction)
+        val btnMoreOptions: ImageButton = itemView.findViewById(R.id.btnMoreOptions)
     }
 
     override fun onCreateViewHolder(
@@ -40,7 +44,6 @@ class SelectRouteAdapter(
     ): RouteViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_select_route, parent, false)
-
         return RouteViewHolder(view)
     }
 
@@ -48,32 +51,89 @@ class SelectRouteAdapter(
         holder: RouteViewHolder,
         position: Int
     ) {
-        val item = routes[position]
+        val item = getItem(position)
         val route = item.route
+        val context = holder.itemView.context
 
         holder.tvRouteName.text = route.name
 
-        holder.tvRouteStatus.text =
-            if (route.status == "ACTIVE") "En curso" else "Pausada"
+        holder.tvRouteStatus.text = if (route.status == "ACTIVE") {
+            context.getString(R.string.route_status_active)
+        } else {
+            context.getString(R.string.route_status_paused)
+        }
 
-        holder.tvRouteProgress.text =
-            "Paradas completadas: ${item.completedStops} de ${item.totalStops}"
+        holder.tvRouteProgress.text = context.getString(
+            R.string.route_progress_format,
+            item.completedStops,
+            item.totalStops
+        )
 
-        holder.btnSelectRoute.text =
-            if (route.status == "ACTIVE") "Abrir ruta" else "Reanudar ruta"
+        holder.tvRouteAction.text = if (route.status == "ACTIVE") {
+            context.getString(R.string.action_open_route)
+        } else {
+            context.getString(R.string.action_resume_route)
+        }
 
-        holder.btnSelectRoute.setOnClickListener { onSelectRoute(route) }
+        holder.itemView.setOnClickListener {
+            onSelectRoute(route)
+        }
 
-        holder.btnEditRoute.setOnClickListener { onEditRoute(route) }
+        holder.btnMoreOptions.setOnClickListener { anchor ->
+            val popup = PopupMenu(anchor.context, anchor)
+            popup.menuInflater.inflate(R.menu.menu_route_options, popup.menu)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                popup.setForceShowIcon(true)
+            }
 
-        holder.btnDeleteRoute.setOnClickListener { onDeleteRoute(route) }
+            popup.menu.findItem(R.id.action_delete_route)?.let { deleteItem ->
+                val redColor = ContextCompat.getColor(anchor.context, R.color.rp_error)
+                val coloredTitle = SpannableString(deleteItem.title).apply {
+                    setSpan(
+                        ForegroundColorSpan(redColor),
+                        0,
+                        length,
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+                deleteItem.title = coloredTitle
+
+                deleteItem.icon?.mutate()?.let { icon ->
+                    DrawableCompat.setTint(icon, redColor)
+                    deleteItem.icon = icon
+                }
+            }
+
+            popup.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.action_edit_route -> {
+                        onEditRoute(route)
+                        true
+                    }
+                    R.id.action_delete_route -> {
+                        onDeleteRoute(route)
+                        true
+                    }
+                    else -> false
+                }
+            }
+            popup.show()
+        }
     }
 
-    override fun getItemCount(): Int = routes.size
+    class RouteSelectionDiffCallback : DiffUtil.ItemCallback<RouteSelectionItem>() {
+        override fun areItemsTheSame(
+            oldItem: RouteSelectionItem,
+            newItem: RouteSelectionItem
+        ): Boolean {
+            return oldItem.route.id == newItem.route.id
+        }
 
-    fun updateRoutes(newRoutes: List<RouteSelectionItem>) {
-        routes.clear()
-        routes.addAll(newRoutes)
-        notifyDataSetChanged()
+        override fun areContentsTheSame(
+            oldItem: RouteSelectionItem,
+            newItem: RouteSelectionItem
+        ): Boolean {
+            return oldItem == newItem
+        }
     }
 }
