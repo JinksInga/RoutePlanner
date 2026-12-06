@@ -2,90 +2,108 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="#FFFFFF"
     app:cardCornerRadius="14dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#E2E8F0"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/rp_outline"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="14dp">
+        android:orientation="vertical"
+        android:padding="12dp">
 
-
-        <FrameLayout
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_stop_pending"
-            android:gravity="center">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvStopNumber"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_stop_pending"
                 android:gravity="center"
-                android:text="1"
-                android:textColor="#183153"
+                android:textColor="@color/rp_text_primary"
                 android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvStopCheck"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="✓"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
                 android:textStyle="bold"
-                android:visibility="gone" />
+                tools:text="1" />
 
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingEnd="8dp">
-
-            <TextView
-                android:id="@+id/tvStopName"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="#183153"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvStopAddress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Dirección de la parada"
-                android:textColor="#183153"
-                android:textSize="14sp"
-                android:lineSpacingExtra="2dp" />
+                <TextView
+                    android:id="@+id/tvStopName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAllCaps="true"
+                    android:textColor="@color/rp_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="Nombre del comercio"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvStopAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/rp_text_secondary"
+                    android:textSize="14sp"
+                    tools:text="Dirección del comercio" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnCompleteStop"
-            android:layout_width="wrap_content"
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/dividerStopActions"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            app:dividerColor="@color/rp_outline" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="40dp"
-            android:text="Completar"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2563EB" />
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenGps"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:text="@string/btn_open_gps"
+                app:icon="@drawable/ic_navigation_24"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDelivered"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="@string/btn_delivered"
+                app:icon="@drawable/ic_check_24"
+                app:iconGravity="textStart" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

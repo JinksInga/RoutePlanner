@@ -153,6 +153,7 @@
     <color name="rp_background">#F4F9FF</color>
     <color name="rp_surface">#FFFFFF</color>
     <color name="rp_icon_background">#EAF2FF</color>
+    <color name="rp_completed_card_bg">#F0FDF4</color>
 
     <!-- Textos -->
     <color name="rp_text_primary">#103B75</color>

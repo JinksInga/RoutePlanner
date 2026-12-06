@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 import com.routeplanner.app.repository.RouteStopRepository
 import kotlinx.coroutines.flow.collectLatest
 import android.content.Intent
-import android.net.Uri
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
@@ -24,6 +23,7 @@ import com.routeplanner.app.R
 import com.routeplanner.app.adapters.RouteHeaderAdapter
 import com.routeplanner.app.data.database.entity.RouteEntity
 import kotlinx.coroutines.flow.first
+import androidx.core.net.toUri
 
 class RouteResultActivity : AppCompatActivity() {
 
@@ -50,6 +50,8 @@ class RouteResultActivity : AppCompatActivity() {
 
         // Configurar Toolbar
         setSupportActionBar(binding.toolbar)
+
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         // Activar flecha de navegación
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -97,10 +99,10 @@ class RouteResultActivity : AppCompatActivity() {
                         navigateToOrigin()
                     }
 
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "No se ha podido consultar el estado de la ruta.",
+                        getString(R.string.toast_route_status_query_error),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -132,7 +134,7 @@ class RouteResultActivity : AppCompatActivity() {
                     ) {
                         Toast.makeText(
                             this@RouteResultActivity,
-                            "Regreso al punto de partida pendiente",
+                            getString(R.string.toast_return_origin_pending),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -140,7 +142,9 @@ class RouteResultActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "Error al consultar la ruta: ${e.message}",
+                        getString(
+                            R.string.toast_error_querying_route,
+                            e.message),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -210,7 +214,7 @@ class RouteResultActivity : AppCompatActivity() {
         if (routeId == -1) {
             Toast.makeText(
                 this,
-                "No se ha encontrado la ruta.",
+                getString(R.string.toast_route_not_found),
                 Toast.LENGTH_SHORT
             ).show()
             return
@@ -223,7 +227,7 @@ class RouteResultActivity : AppCompatActivity() {
                 if (route == null) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "No se ha encontrado la ruta.",
+                        getString(R.string.toast_route_not_found),
                         Toast.LENGTH_SHORT
                     ).show()
                     return@launch
@@ -234,7 +238,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "Ruta pausada.",
+                        getString(R.string.toast_route_paused),
                         Toast.LENGTH_SHORT
                     ).show()
 
@@ -243,7 +247,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "Ruta reanudada.",
+                        getString(R.string.toast_route_resumed),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -255,7 +259,9 @@ class RouteResultActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "Error al cambiar el estado: ${e.localizedMessage}",
+                    getString(
+                        R.string.toast_route_status_error,
+                        e.localizedMessage),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -269,16 +275,16 @@ class RouteResultActivity : AppCompatActivity() {
         )
 
         menuItem?.title = if (status == "PAUSED") {
-            "Reanudar ruta"
+            getString(R.string.menu_resume_route)
         } else {
-            "Pausar ruta"
+            getString(R.string.menu_pause_route)
         }
 
         menuItem?.setIcon(
             if (status == "PAUSED") {
-                R.drawable.ic_play_24
+                R.drawable.ic_play_route_24
             } else {
-                R.drawable.ic_pause_24
+                R.drawable.ic_pause_route_24
             }
         )
     }
@@ -292,7 +298,7 @@ class RouteResultActivity : AppCompatActivity() {
                 if (routeId == -1) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "No se ha encontrado la ruta",
+                        getString(R.string.toast_route_not_found),
                         Toast.LENGTH_SHORT
                     ).show()
                     return@launch
@@ -303,7 +309,7 @@ class RouteResultActivity : AppCompatActivity() {
                 if (route == null) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "No se ha encontrado la ruta",
+                        getString(R.string.toast_route_not_found),
                         Toast.LENGTH_SHORT
                     ).show()
                     return@launch
@@ -312,31 +318,25 @@ class RouteResultActivity : AppCompatActivity() {
                 // Comprobar si todavía está pendiente regresar al origen.
                 if (route.returnToOrigin && !route.returnToOriginCompleted) {
                     androidx.appcompat.app.AlertDialog.Builder(this@RouteResultActivity)
-                        .setTitle("Regreso pendiente")
-                        .setMessage(
-                            "Antes de finalizar esta ruta debes regresar al punto de partida " +
-                                    "y confirmar que has llegado."
-                        )
-                        .setPositiveButton("Entendido", null)
+                        .setTitle(getString(R.string.title_dialog_return_pending))
+                        .setMessage(getString(R.string.dialog_return_pending_message))
+                        .setPositiveButton(getString(R.string.btn_dialog_understood), null)
                         .show()
                     return@launch
                 }
 
                 androidx.appcompat.app.AlertDialog.Builder(this@RouteResultActivity)
-                    .setTitle("Finalizar ruta")
-                    .setMessage(
-                        "¿Estás seguro de que quieres finalizar esta ruta? " +
-                                "Podrás consultarla posteriormente en el historial."
-                    )
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Finalizar") { _, _ ->
+                    .setTitle(getString(R.string.title_dialog_finish_route))
+                    .setMessage(getString(R.string.dialog_finish_route_message))
+                    .setNegativeButton(getString(R.string.btn_dialog_cancel), null)
+                    .setPositiveButton(R.string.btn_dialog_finish) { _, _ ->
                         lifecycleScope.launch {
                             try {
                                 routeRepository.finishRoute(routeId)
 
                                 Toast.makeText(
                                     this@RouteResultActivity,
-                                    "Ruta finalizada correctamente",
+                                    getString(R.string.toast_route_finished),
                                     Toast.LENGTH_SHORT
                                 ).show()
 
@@ -345,7 +345,9 @@ class RouteResultActivity : AppCompatActivity() {
                             } catch (e: Exception) {
                                 Toast.makeText(
                                     this@RouteResultActivity,
-                                    "Error al finalizar la ruta: ${e.message}",
+                                    getString(
+                                        R.string.toast_route_finish_error,
+                                        e.message),
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
@@ -356,7 +358,9 @@ class RouteResultActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "Error al comprobar la ruta: ${e.message}",
+                    getString(
+                        R.string.toast_route_check_error,
+                        e.message),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -366,10 +370,10 @@ class RouteResultActivity : AppCompatActivity() {
     private fun configureRecyclerView() {
 
         // Encabezado de pendientes
-        pendingHeaderAdapter = RouteHeaderAdapter("Pendientes")
+        pendingHeaderAdapter = RouteHeaderAdapter(getString(R.string.title_header_adapter_pending))
 
         // Encabezado de completadas
-        completedHeaderAdapter = RouteHeaderAdapter("Completadas")
+        completedHeaderAdapter = RouteHeaderAdapter(getString(R.string.title_header_adapter_completed))
 
         // Adaptador de paradas pendientes
         pendingAdapter = OptimizedRouteAdapter(
@@ -378,7 +382,7 @@ class RouteResultActivity : AppCompatActivity() {
             },
             showCompleteButton = true,
             onNavigateToStop = { stop ->
-                navigateToStop(stop)
+                navigateToCoordinates(stop.latitude, stop.longitude)
             }
         )
 
@@ -389,7 +393,7 @@ class RouteResultActivity : AppCompatActivity() {
             },
             showCompleteButton = false,
             onNavigateToStop = { stop ->
-                navigateToStop(stop)
+                navigateToCoordinates(stop.latitude, stop.longitude)
             }
         )
 
@@ -407,23 +411,6 @@ class RouteResultActivity : AppCompatActivity() {
         binding.rvRouteStops.adapter = concatAdapter
     }
 
-
-    private fun navigateToStop(stop: RouteStopEntity) {
-        val latitude = stop.latitude
-        val longitude = stop.longitude
-
-        if (latitude == null || longitude == null) {
-            Toast.makeText(
-                this,
-                "Esta parada no tiene coordenadas disponibles.",
-                Toast.LENGTH_LONG
-            ).show()
-            return
-        }
-
-        navigateToCoordinates(latitude, longitude)
-    }
-
     private fun navigateToOrigin() {
         val routeId = intent.getIntExtra(EXTRA_ROUTE_ID, -1)
 
@@ -436,7 +423,7 @@ class RouteResultActivity : AppCompatActivity() {
                 if (route == null) {
                     Toast.makeText(
                         this@RouteResultActivity,
-                        "No se ha encontrado la ruta.",
+                        getString(R.string.toast_route_not_found),
                         Toast.LENGTH_LONG
                     ).show()
                     return@launch
@@ -447,10 +434,10 @@ class RouteResultActivity : AppCompatActivity() {
                     route.originLongitude
                 )
 
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "No se ha podido recuperar el punto de partida.",
+                    getString(R.string.toast_origin_fetch_error),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -468,7 +455,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                 val wazeIntent = Intent(
                     Intent.ACTION_VIEW,
-                    Uri.parse("waze://?ll=$latitude,$longitude&navigate=yes")
+                    "waze://?ll=$latitude,$longitude&navigate=yes".toUri()
                 ).apply {
                     setPackage("com.waze")
                 }
@@ -478,9 +465,7 @@ class RouteResultActivity : AppCompatActivity() {
                 } else {
                     val webIntent = Intent(
                         Intent.ACTION_VIEW,
-                        Uri.parse(
-                            "https://waze.com/ul?ll=$latitude,$longitude&navigate=yes"
-                        )
+                        "https://waze.com/ul?ll=$latitude,$longitude&navigate=yes".toUri()
                     )
                     startActivity(webIntent)
                 }
@@ -488,7 +473,7 @@ class RouteResultActivity : AppCompatActivity() {
             } else {
                 val googleIntent = Intent(
                     Intent.ACTION_VIEW,
-                    Uri.parse("google.navigation:q=$latitude,$longitude")
+                    "google.navigation:q=$latitude,$longitude".toUri()
                 ).apply {
                     setPackage("com.google.android.apps.maps")
                 }
@@ -496,10 +481,10 @@ class RouteResultActivity : AppCompatActivity() {
                 startActivity(googleIntent)
             }
 
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Toast.makeText(
                 this,
-                "No se ha podido abrir la aplicación de navegación.",
+                getString(R.string.toast_navigation_error),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -513,15 +498,16 @@ class RouteResultActivity : AppCompatActivity() {
 
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "Parada devuelta a pendientes.",
+                    getString(R.string.toast_stop_reopened),
                     Toast.LENGTH_SHORT
                 ).show()
 
             } catch (e: Exception) {
 
                 Toast.makeText(
-                    this@RouteResultActivity,
-                    "Error al reabrir la parada: ${e.localizedMessage}",
+                    this@RouteResultActivity,getString(
+                        R.string.toast_stop_reopen_error,
+                        e.localizedMessage),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -536,7 +522,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "Parada completada.",
+                    getString(R.string.toast_stop_completed),
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -546,7 +532,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "Error al completar la parada: ${e.localizedMessage}",
+                    getString(R.string.toast_stop_complete_error,e.localizedMessage),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -579,24 +565,18 @@ class RouteResultActivity : AppCompatActivity() {
             if (route.returnToOrigin && !route.returnToOriginCompleted) {
 
                 androidx.appcompat.app.AlertDialog.Builder(this@RouteResultActivity)
-                    .setTitle("¡Entregas completadas!")
-                    .setMessage(
-                        "Has completado todos los destinos. " +
-                                "Ahora debes regresar al punto de partida para finalizar la ruta."
-                    )
-                    .setPositiveButton("Entendido", null)
+                    .setTitle(getString(R.string.title_dialog_all_deliveries))
+                    .setMessage(getString(R.string.dialog_all_deliveries_return_message))
+                    .setPositiveButton(getString(R.string.btn_dialog_understood), null)
                     .show()
 
             } else {
 
                 androidx.appcompat.app.AlertDialog.Builder(this@RouteResultActivity)
-                    .setTitle("¡Has completado todas las paradas!")
-                    .setMessage(
-                        "Has terminado todos los destinos de esta ruta. " +
-                                "¿Quieres finalizarla ahora?"
-                    )
-                    .setNegativeButton("Más tarde", null)
-                    .setPositiveButton("Finalizar ruta") { _, _ ->
+                    .setTitle(getString(R.string.title_dialog_all_stops))
+                    .setMessage(getString(R.string.dialog_all_stops_finish_message))
+                    .setNegativeButton(getString(R.string.btn_dialog_later), null)
+                    .setPositiveButton(getString(R.string.btn_dialog_finish_route)) { _, _ ->
                         confirmFinishRoute()
                     }
                     .show()
@@ -611,7 +591,7 @@ class RouteResultActivity : AppCompatActivity() {
         if (routeId == -1) {
             Toast.makeText(
                 this,
-                "No se ha recibido una ruta válida.",
+                getString(R.string.toast_invalid_route),
                 Toast.LENGTH_LONG
             ).show()
             finish()
@@ -625,7 +605,7 @@ class RouteResultActivity : AppCompatActivity() {
             if (route == null) {
                 Toast.makeText(
                     this@RouteResultActivity,
-                    "No se ha encontrado la ruta",
+                    getString(R.string.toast_route_not_found),
                     Toast.LENGTH_LONG
                 ).show()
 
@@ -633,7 +613,7 @@ class RouteResultActivity : AppCompatActivity() {
                 return@launch
             }
 
-            binding.toolbar.title = route.name
+            binding.tvRouteTitle.text = route.name
             binding.tvRouteOriginAddress.text = route.originAddress
             updateReturnToOriginCard(route)
             updatePauseResumeMenuItem(route.status)
@@ -645,7 +625,7 @@ class RouteResultActivity : AppCompatActivity() {
                     if (stops.isEmpty()) {
                         Toast.makeText(
                             this@RouteResultActivity,
-                            "No se han podido recuperar las paradas.",
+                            getString(R.string.toast_stops_fetch_error),
                             Toast.LENGTH_LONG
                         ).show()
                         finish()
@@ -656,20 +636,21 @@ class RouteResultActivity : AppCompatActivity() {
                     val stopsWithNames = stops.map { stop ->
 
                         if (stop.nameSnapshot.isNullOrBlank() &&
-                            stop.destinationId != null
-                        ) {
+                            stop.destinationId != null)
+                        {
                             val destination = repository.getDestination(
-                                stop.destinationId
-                            )
+                                stop.destinationId)
 
                             if (!destination?.name.isNullOrBlank()) {
-                                stop.copy(
-                                    nameSnapshot = destination?.name
-                                )
-                            } else {
+                                stop.copy(nameSnapshot = destination.name)
+                            }
+                            else
+                            {
                                 stop
                             }
-                        } else {
+                        }
+                        else
+                        {
                             stop
                         }
                     }
@@ -682,8 +663,8 @@ class RouteResultActivity : AppCompatActivity() {
                         .sortedBy { it.completedAt }
 
                     // Actualizar las dos listas.
-                    pendingAdapter.updateDestinations(pendingStops)
-                    completedAdapter.updateDestinations(completedStops)
+                    pendingAdapter.submitList(pendingStops)
+                    completedAdapter.submitList(completedStops)
 
                     // Actualizar los contadores.
                     pendingHeaderAdapter.updateCount(pendingStops.size)
@@ -691,8 +672,10 @@ class RouteResultActivity : AppCompatActivity() {
 
                     val completedCount = completedStops.size
 
-                    binding.tvRouteSummary.text =
-                        "${stopsWithNames.size} paradas · $completedCount completadas"
+                    binding.tvRouteSummary.text = getString(
+                        R.string.text_route_summary_format,
+                        stopsWithNames.size,
+                        completedCount)
                 }
         }
     }
@@ -710,13 +693,10 @@ class RouteResultActivity : AppCompatActivity() {
     private fun confirmReturnToOrigin() {
 
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Confirmar regreso")
-            .setMessage(
-                "¿Has llegado al punto de partida? " +
-                        "Al confirmar, podrás finalizar la ruta."
-            )
-            .setNegativeButton("Todavía no", null)
-            .setPositiveButton("Sí, he llegado") { _, _ ->
+            .setTitle(getString(R.string.title_dialog_confirm_return))
+            .setMessage(getString(R.string.dialog_confirm_return_message))
+            .setNegativeButton(getString(R.string.btn_dialog_not_yet), null)
+            .setPositiveButton(getString(R.string.btn_dialog_arrived)) { _, _ ->
 
                 lifecycleScope.launch {
                     try {
@@ -740,7 +720,7 @@ class RouteResultActivity : AppCompatActivity() {
 
                         Toast.makeText(
                             this@RouteResultActivity,
-                            "Regreso al origen confirmado",
+                            getString(R.string.toast_return_origin_confirmed),
                             Toast.LENGTH_SHORT
                         ).show()
 
@@ -749,7 +729,7 @@ class RouteResultActivity : AppCompatActivity() {
                     } catch (e: Exception) {
                         Toast.makeText(
                             this@RouteResultActivity,
-                            "Error al confirmar el regreso: ${e.message}",
+                            getString(R.string.toast_return_origin_error,e.message),
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -779,7 +759,7 @@ class RouteResultActivity : AppCompatActivity() {
                     R.drawable.ic_arrow_circle_right_24
                 )
                 binding.ivReturnToOriginStatus.contentDescription =
-                    "Regresar al punto de partida"
+                    getText(R.string.content_description_return_origin_default)
             }
 
             route.returnToOriginCompleted -> {
@@ -787,7 +767,7 @@ class RouteResultActivity : AppCompatActivity() {
                     R.drawable.ic_check_circle_24
                 )
                 binding.ivReturnToOriginStatus.contentDescription =
-                    "Regreso al punto de partida completado"
+                    getText(R.string.content_description_return_origin_complete)
             }
 
             else -> {
@@ -795,7 +775,7 @@ class RouteResultActivity : AppCompatActivity() {
                     R.drawable.ic_warning_triangle_24
                 )
                 binding.ivReturnToOriginStatus.contentDescription =
-                    "Regreso al punto de partida pendiente"
+                    getText(R.string.content_description_return_origin_pending)
             }
         }
 

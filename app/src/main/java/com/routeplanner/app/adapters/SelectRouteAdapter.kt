@@ -58,21 +58,21 @@ class SelectRouteAdapter(
         holder.tvRouteName.text = route.name
 
         holder.tvRouteStatus.text = if (route.status == "ACTIVE") {
-            context.getString(R.string.route_status_active)
+            context.getString(R.string.text_route_status_active)
         } else {
-            context.getString(R.string.route_status_paused)
+            context.getString(R.string.text_route_status_paused)
         }
 
         holder.tvRouteProgress.text = context.getString(
-            R.string.route_progress_format,
+            R.string.text_route_progress_format,
             item.completedStops,
             item.totalStops
         )
 
         holder.tvRouteAction.text = if (route.status == "ACTIVE") {
-            context.getString(R.string.action_open_route)
+            context.getString(R.string.text_open_route)
         } else {
-            context.getString(R.string.action_resume_route)
+            context.getString(R.string.text_resume_route)
         }
 
         holder.itemView.setOnClickListener {
