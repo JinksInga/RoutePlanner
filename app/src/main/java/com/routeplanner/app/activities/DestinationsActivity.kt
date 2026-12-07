@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 class DestinationsActivity : Activity() {
 
@@ -121,12 +122,8 @@ class DestinationsActivity : Activity() {
         )
 
         val uri = when (navigationApp) {
-            "WAZE" -> Uri.parse(
-                "https://waze.com/ul?ll=${destination.latitude},${destination.longitude}&q=$label&navigate=yes"
-            )
-            else -> Uri.parse(
-                "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=driving"
-            )
+            "WAZE" -> "https://waze.com/ul?ll=${destination.latitude},${destination.longitude}&q=$label&navigate=yes".toUri()
+            else -> "https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=driving".toUri()
         }
 
         val intent = Intent(Intent.ACTION_VIEW, uri)
@@ -156,7 +153,7 @@ class DestinationsActivity : Activity() {
         } catch (e: Exception) {
             Toast.makeText(
                 this,
-                getString(R.string.error_open_places, e.message ?: ""),
+                getString(R.string.toast_error_open_places, e.message ?: ""),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -209,20 +206,20 @@ class DestinationsActivity : Activity() {
 
         binding.tvEmpty.text =
             if (allDestinations.isEmpty()) {
-                getString(R.string.empty_saved_destinations)
+                getString(R.string.text_empty_saved_destinations)
             } else {
-                getString(R.string.empty_search_destinations)
+                getString(R.string.text_empty_search_destinations)
             }
     }
 
     private fun confirmDelete(destination: DestinationEntity) {
         AlertDialog.Builder(this)
-            .setTitle(getString(R.string.dialog_delete_destination_title))
+            .setTitle(getString(R.string.title_dialog_delete_destination))
             .setMessage(
                 getString(R.string.dialog_delete_destination_message, destination.address)
             )
-            .setNegativeButton(getString(R.string.action_cancel), null)
-            .setPositiveButton(getString(R.string.action_delete)) { _, _ ->
+            .setNegativeButton(getString(R.string.btn_action_dialog_cancel), null)
+            .setPositiveButton(getString(R.string.btn_action_dialog_delete)) { _, _ ->
                 activityScope.launch {
                     repository.delete(destination)
                     Toast.makeText(
@@ -311,7 +308,7 @@ class DestinationsActivity : Activity() {
             .addOnFailureListener { exception ->
                 Toast.makeText(
                     this,
-                    getString(R.string.error_fetch_place, exception.message ?: ""),
+                    getString(R.string.toast_error_fetch_place, exception.message ?: ""),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -323,6 +320,7 @@ class DestinationsActivity : Activity() {
         longitude: Double
     ) {
         val destination = pendingDestination
+        val returnAfterAdd = intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)
 
         val input = EditText(this).apply {
             hint = getString(R.string.hint_destination_name_optional)
@@ -333,31 +331,32 @@ class DestinationsActivity : Activity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(
                 if (destination == null) {
-                    getString(R.string.dialog_new_destination_title)
+                    getString(R.string.title_dialog_new_destination)
                 } else {
-                    getString(R.string.dialog_edit_destination_title)
+                    getString(R.string.title_dialog_edit_destination)
                 }
             )
             .setMessage(getString(R.string.dialog_selected_address_message, address))
             .setView(input)
-            .setNegativeButton(getString(R.string.action_cancel)) { _, _ ->
-                pendingDestination = null
+            .setNegativeButton(getString(R.string.btn_action_dialog_cancel)) { dialogInterface, _ ->
+                dismissOrReturnAfterCancel(dialogInterface as AlertDialog, returnAfterAdd)
             }
-            .setPositiveButton(getString(R.string.action_save), null)
+            .setPositiveButton(getString(R.string.btn_action_dialog_save), null)
             .create()
 
-        dialog.setOnCancelListener {
-            pendingDestination = null
+        dialog.setOnCancelListener { dialogInterface ->
+            dismissOrReturnAfterCancel(dialogInterface as AlertDialog, returnAfterAdd)
         }
 
         dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-                    val name = input.text.toString()
-                        .trim()
-                        .takeIf { it.isNotEmpty() }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { button ->
+                button.isEnabled = false
+                val name = input.text.toString()
+                    .trim()
+                    .takeIf { it.isNotEmpty() }
 
-                    activityScope.launch {
+                activityScope.launch {
+                    try {
                         if (destination == null) {
                             val newDestinationId = repository.insert(
                                 DestinationEntity(
@@ -374,20 +373,13 @@ class DestinationsActivity : Activity() {
                                 Toast.LENGTH_SHORT
                             ).show()
 
-                            if (intent.getBooleanExtra(
-                                    EXTRA_RETURN_AFTER_ADD,
-                                    false
-                                )
-                            ) {
+                            if (intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)) {
                                 val resultIntent = Intent().apply {
-                                    putExtra(
-                                        EXTRA_CREATED_DESTINATION_ID,
-                                        newDestinationId.toInt()
-                                    )
+                                    putExtra(EXTRA_CREATED_DESTINATION_ID, newDestinationId.toInt())
                                 }
-
                                 setResult(RESULT_OK, resultIntent)
                                 finish()
+                                return@launch
                             }
                         } else {
                             repository.update(
@@ -407,11 +399,34 @@ class DestinationsActivity : Activity() {
                         }
 
                         pendingDestination = null
-                        dialog.dismiss()
+                        if (dialog.isShowing) {
+                            dialog.dismiss()
+                        }
+                    } catch (e: Exception) {
+                        button.isEnabled = true
+                        Toast.makeText(
+                            this@DestinationsActivity,
+                            getString(R.string.toast_error_saving_changes, e.message ?: ""),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 }
+            }
         }
-
         dialog.show()
     }
+
+    private fun dismissOrReturnAfterCancel(
+        dialog: AlertDialog,
+        returnAfterAdd: Boolean
+    ) {
+        pendingDestination = null
+        if (dialog.isShowing) {
+            dialog.dismiss()
+        }
+        if (returnAfterAdd) {
+            finish()
+        }
+    }
+
 }

@@ -67,7 +67,7 @@
         android:textColor="@android:color/white"
         app:backgroundTint="@color/rp_fab_translucent"
         app:icon="@drawable/ic_add_24"
-        app:iconGravity="end"
+        app:iconGravity="start"
         app:iconTint="@android:color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

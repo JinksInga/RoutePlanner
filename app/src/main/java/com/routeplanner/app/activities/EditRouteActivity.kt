@@ -2,19 +2,11 @@ package com.routeplanner.app.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.libraries.places.api.Places
-import com.google.android.libraries.places.api.model.Place
-import com.google.android.libraries.places.api.net.FetchPlaceRequest
-import com.google.android.libraries.places.api.net.PlacesClient
-import com.google.android.libraries.places.widget.PlaceAutocomplete
-import com.routeplanner.app.BuildConfig
 import com.routeplanner.app.R
 import com.routeplanner.app.adapters.EditRouteStopAdapter
 import com.routeplanner.app.data.database.RouteDatabase
@@ -27,36 +19,33 @@ import com.routeplanner.app.repository.RouteStopRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class EditRouteActivity : AppCompatActivity() {
-
+class EditRouteActivity : AppCompatActivity()
+{
     private lateinit var binding: ActivityEditRouteBinding
     private lateinit var routeRepository: RouteRepository
     private lateinit var routeStopRepository: RouteStopRepository
-    private lateinit var adapter: EditRouteStopAdapter
     private lateinit var destinationRepository: DestinationRepository
-    private lateinit var placesClient: PlacesClient
-    private val AUTOCOMPLETE_REQUEST_CODE = 1003
+    private lateinit var adapter: EditRouteStopAdapter
     private var routeId: Int = -1
     private val editedStops = mutableListOf<RouteStopEntity>()
-
     private val savedDestinationLauncher =
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
 
-            if (result.resultCode == RESULT_OK) {
-
+            if (result.resultCode == RESULT_OK)
+            {
                 val destinationId = result.data?.getIntExtra(
                     SelectDestinationsActivity.EXTRA_SELECTED_DESTINATION_ID,
                     -1
                 ) ?: -1
 
-                if (destinationId != -1) {
+                if (destinationId != -1)
+                {
                     lifecycleScope.launch {
-                        val destination =
-                            destinationRepository.getDestination(destinationId)
-
-                        if (destination != null) {
+                        val destination = destinationRepository.getDestination(destinationId)
+                        if (destination != null)
+                        {
                             addSavedDestination(destination)
                         }
                     }
@@ -73,33 +62,28 @@ class EditRouteActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
 
-        if (!Places.isInitialized()) {
-            Places.initializeWithNewPlacesApiEnabled(
-                applicationContext,
-                BuildConfig.PLACES_API_KEY
-            )
-        }
-        placesClient = Places.createClient(this)
-
         routeId = intent.getIntExtra(
             RouteResultActivity.EXTRA_ROUTE_ID,
             -1
         )
 
-        if (routeId == -1) {
-            Toast.makeText(this, "Ruta no válida", Toast.LENGTH_SHORT).show()
+        if (routeId == -1)
+        {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_invalid_route),
+                Toast.LENGTH_SHORT
+            ).show()
             finish()
             return
         }
 
         val database = RouteDatabase.getDatabase(applicationContext)
-
         routeRepository = RouteRepository(
             routeDao = database.routeDao(),
             routeStopDao = database.routeStopDao(),
             database = database
         )
-
         routeStopRepository = RouteStopRepository(database.routeStopDao())
         destinationRepository = DestinationRepository(database.destinationDao())
 
@@ -109,68 +93,15 @@ class EditRouteActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.btnSaveRoute.setOnClickListener {
+            saveChanges()
+        }
+
         binding.fabAddRouteStop.setOnClickListener {
             showSavedDestinations()
         }
 
         loadRoute()
-    }
-
-    private fun showSavedDestinations() {
-        val intent = Intent(
-            this,
-            SelectDestinationsActivity::class.java
-        ).apply {
-            putExtra(
-                SelectDestinationsActivity.EXTRA_PICK_SINGLE_DESTINATION,
-                true
-            )
-        }
-
-        savedDestinationLauncher.launch(intent)
-    }
-
-    private fun addSavedDestination(destination: DestinationEntity) {
-
-        // Evitar añadir dos veces la misma dirección.
-        val alreadyAdded = editedStops.any {
-            it.destinationId == destination.id
-        }
-
-        if (alreadyAdded) {
-            Toast.makeText(
-                this,
-                "Esta dirección ya está en la ruta.",
-                Toast.LENGTH_SHORT
-            ).show()
-            return
-        }
-
-        val nextOrder = (editedStops.maxOfOrNull {
-            it.stopOrder
-        } ?: 0) + 1
-
-        val newStop = RouteStopEntity(
-            id = 0,
-            routeId = routeId,
-            destinationId = destination.id,
-            addressSnapshot = destination.address,
-            nameSnapshot = destination.name,
-            latitude = destination.latitude!!,
-            longitude = destination.longitude!!,
-            stopOrder = nextOrder,
-            isCompleted = false,
-            completedAt = null
-        )
-
-        editedStops.add(newStop)
-        adapter.updateStops(editedStops)
-
-        Toast.makeText(
-            this,
-            "Dirección añadida. Pulsa Guardar cambios para conservarla.",
-            Toast.LENGTH_SHORT
-        ).show()
     }
 
     private fun configureRecyclerView() {
@@ -184,6 +115,69 @@ class EditRouteActivity : AppCompatActivity() {
         binding.rvEditRouteStops.adapter = adapter
     }
 
+    private fun showSavedDestinations()
+    {
+        val intent = Intent(
+            this,
+            SelectDestinationsActivity::class.java).apply {
+            putExtra(
+                SelectDestinationsActivity.EXTRA_PICK_SINGLE_DESTINATION,
+                true)
+        }
+        savedDestinationLauncher.launch(intent)
+    }
+
+    private fun addSavedDestination(destination: DestinationEntity)
+    {
+        val alreadyAdded = editedStops.any {
+            it.destinationId != null && it.destinationId == destination.id
+        }
+
+        if (alreadyAdded)
+        {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_destination_already_in_route),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val latitude = destination.latitude
+        val longitude = destination.longitude
+
+        if (latitude == null || longitude == null) {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_missing_coordinates),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val newStop = RouteStopEntity(
+            id = 0,
+            routeId = routeId,
+            destinationId = destination.id,
+            addressSnapshot = destination.address,
+            nameSnapshot = destination.name,
+            latitude = latitude,
+            longitude = longitude,
+            stopOrder = editedStops.size + 1,
+            isCompleted = false,
+            completedAt = null
+        )
+
+        editedStops.add(newStop)
+        adapter.submitList(editedStops.toList())
+
+        Toast.makeText(
+            this,
+            getString(R.string.toast_stop_added_pending_save),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
     private fun loadRoute() {
         lifecycleScope.launch {
             try {
@@ -192,7 +186,7 @@ class EditRouteActivity : AppCompatActivity() {
                 if (route == null || route.status == "FINISHED") {
                     Toast.makeText(
                         this@EditRouteActivity,
-                        "Esta ruta no se puede modificar.",
+                        getString(R.string.toast_route_cannot_be_modified),
                         Toast.LENGTH_LONG
                     ).show()
                     finish()
@@ -200,28 +194,19 @@ class EditRouteActivity : AppCompatActivity() {
                 }
 
                 binding.etEditRouteName.setText(route.name)
-                binding.tvEditRouteOrigin.text =
-                    "Origen: ${route.originAddress}"
+                binding.tvEditRouteOrigin.text = getString(
+                    R.string.text_route_origin_format,
+                    route.originAddress)
 
                 val stops = routeStopRepository
                     .getStopsByRoute(routeId)
                     .first()
 
-                editedStops.clear()
-
                 val stopsWithNames = stops.map { stop ->
-
-                    if (stop.nameSnapshot.isNullOrBlank() &&
-                        stop.destinationId != null
-                    ) {
-                        val destination = destinationRepository.getDestination(
-                            stop.destinationId
-                        )
-
-                        if (!destination?.name.isNullOrBlank()) {
-                            stop.copy(
-                                nameSnapshot = destination?.name
-                            )
+                    if (stop.nameSnapshot.isNullOrBlank() && stop.destinationId != null) {
+                        val destination = destinationRepository.getDestination(stop.destinationId)
+                        if (destination != null && !destination.name.isNullOrBlank()) {
+                            stop.copy(nameSnapshot = destination.name)
                         } else {
                             stop
                         }
@@ -230,14 +215,15 @@ class EditRouteActivity : AppCompatActivity() {
                     }
                 }
 
+                editedStops.clear()
                 editedStops.addAll(stopsWithNames)
-
-                adapter.updateStops(editedStops)
-
+                adapter.submitList(editedStops.toList())
             } catch (e: Exception) {
                 Toast.makeText(
                     this@EditRouteActivity,
-                    "Error al cargar la ruta: ${e.message}",
+                    getString(
+                        R.string.toast_error_loading_route,
+                        e.message ?: ""),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -245,36 +231,34 @@ class EditRouteActivity : AppCompatActivity() {
     }
 
     private fun moveStop(stop: RouteStopEntity, direction: Int) {
-        val currentIndex = editedStops.indexOfFirst { it.id == stop.id }
-
+        val currentIndex = editedStops.indexOf(stop)
         if (currentIndex == -1) return
 
         val newIndex = currentIndex + direction
-
         if (newIndex !in editedStops.indices) return
 
-        if (editedStops[currentIndex].isCompleted ||
-            editedStops[newIndex].isCompleted
-        ) {
+        if (editedStops[currentIndex].isCompleted || editedStops[newIndex].isCompleted) {
             Toast.makeText(
                 this,
-                "No puedes cambiar la posición de una parada completada.",
+                getString(R.string.toast_cannot_move_completed_stop),
                 Toast.LENGTH_SHORT
             ).show()
             return
         }
 
         val current = editedStops[currentIndex]
-
         editedStops[currentIndex] = editedStops[newIndex]
         editedStops[newIndex] = current
 
-        adapter.updateStops(editedStops)
+        adapter.submitList(editedStops.toList())
     }
 
-    private fun removeStop(stop: RouteStopEntity) {
-        editedStops.removeAll { it.id == stop.id }
-        adapter.updateStops(editedStops)
+    private fun removeStop(stop: RouteStopEntity)
+    {
+        if (stop.isCompleted) return
+
+        editedStops.remove(stop)
+        adapter.submitList(editedStops.toList())
     }
 
     private fun saveChanges() {
@@ -285,7 +269,7 @@ class EditRouteActivity : AppCompatActivity() {
                 if (route == null || route.status == "FINISHED") {
                     Toast.makeText(
                         this@EditRouteActivity,
-                        "Esta ruta ya no se puede modificar.",
+                        getString(R.string.toast_route_cannot_be_modified),
                         Toast.LENGTH_LONG
                     ).show()
                     finish()
@@ -306,41 +290,39 @@ class EditRouteActivity : AppCompatActivity() {
 
                 binding.tilEditRouteName.error = null
 
-                val completedStops = routeStopRepository
+                val originalStops = routeStopRepository
                     .getStopsByRoute(routeId)
                     .first()
-                    .filter { it.isCompleted }
 
-                val currentCompletedIds = completedStops.map { it.id }.toSet()
+                val completedIds = originalStops
+                    .filter { it.isCompleted }
+                    .map { it.id }
+                    .toSet()
+
                 val editedCompletedIds = editedStops
                     .filter { it.isCompleted }
                     .map { it.id }
                     .toSet()
 
-                if (currentCompletedIds != editedCompletedIds) {
+                if (completedIds != editedCompletedIds) {
                     Toast.makeText(
                         this@EditRouteActivity,
-                        "No se pueden eliminar paradas completadas.",
+                        getString(R.string.toast_cannot_delete_completed_stops),
                         Toast.LENGTH_LONG
                     ).show()
                     return@launch
                 }
 
-                val originalStops = routeStopRepository
-                    .getStopsByRoute(routeId)
-                    .first()
-
-                val editedIds = editedStops.map { it.id }.toSet()
+                val editedIds = editedStops
+                    .mapNotNull { if (it.id != 0) it.id else null }
+                    .toSet()
 
                 originalStops
                     .filter { it.id !in editedIds && !it.isCompleted }
                     .forEach { routeStopRepository.delete(it) }
 
                 editedStops.forEachIndexed { index, stop ->
-                    val updatedStop = stop.copy(
-                        stopOrder = index + 1
-                    )
-
+                    val updatedStop = stop.copy(stopOrder = index + 1)
                     if (updatedStop.id == 0) {
                         routeStopRepository.insert(updatedStop)
                     } else {
@@ -348,7 +330,6 @@ class EditRouteActivity : AppCompatActivity() {
                     }
                 }
 
-                // Actualizar el nombre de la ruta
                 routeRepository.update(
                     route.copy(
                         name = newRouteName,
@@ -358,167 +339,20 @@ class EditRouteActivity : AppCompatActivity() {
 
                 Toast.makeText(
                     this@EditRouteActivity,
-                    "Cambios guardados correctamente.",
+                    getString(R.string.toast_changes_saved),
                     Toast.LENGTH_SHORT
                 ).show()
 
                 finish()
-
             } catch (e: Exception) {
                 Toast.makeText(
                     this@EditRouteActivity,
-                    "Error al guardar los cambios: ${e.message}",
+                    getString(
+                        R.string.toast_error_saving_changes,
+                        e.message ?: ""),
                     Toast.LENGTH_LONG
                 ).show()
             }
-        }
-    }
-
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?
-    ) {
-        super.onActivityResult(requestCode, resultCode, data)
-
-        if (requestCode == AUTOCOMPLETE_REQUEST_CODE &&
-            resultCode == RESULT_OK &&
-            data != null
-        ) {
-            val prediction = PlaceAutocomplete.getPredictionFromIntent(data)
-
-            if (prediction == null) {
-                Toast.makeText(
-                    this,
-                    "No se pudo obtener la dirección seleccionada.",
-                    Toast.LENGTH_LONG
-                ).show()
-                return
-            }
-
-            val sessionToken = PlaceAutocomplete.getSessionTokenFromIntent(data)
-
-            val request = FetchPlaceRequest.builder(
-                prediction.placeId,
-                listOf(
-                    Place.Field.FORMATTED_ADDRESS,
-                    Place.Field.LOCATION
-                )
-            )
-                .setSessionToken(sessionToken)
-                .build()
-
-            placesClient.fetchPlace(request)
-                .addOnSuccessListener { response ->
-                    val place = response.place
-                    val location = place.location
-                    val address = place.formattedAddress
-
-                    if (location != null && address != null) {
-                        addNewPlaceStop(
-                            address,
-                            location.latitude,
-                            location.longitude
-                        )
-                    } else {
-                        Toast.makeText(
-                            this,
-                            "No se pudo obtener la ubicación de la dirección.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-                .addOnFailureListener {
-                    Toast.makeText(
-                        this,
-                        "Error al obtener la dirección.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-        }
-    }
-
-    private fun addNewPlaceStop(
-        address: String,
-        latitude: Double,
-        longitude: Double
-    ) {
-        val input = android.widget.EditText(this).apply {
-            hint = "Nombre del establecimiento (opcional)"
-            setSingleLine(true)
-        }
-
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Nombre de la nueva parada")
-            .setMessage(address)
-            .setView(input)
-            .setPositiveButton("Añadir") { _, _ ->
-
-                val name = input.text.toString().trim()
-                    .ifBlank { null }
-
-                lifecycleScope.launch {
-                    try {
-                        // Guardar primero el destino en la base de datos.
-                        val newDestinationId = destinationRepository.insert(
-                            DestinationEntity(
-                                address = address,
-                                name = name,
-                                latitude = latitude,
-                                longitude = longitude
-                            )
-                        )
-
-                        // Crear la parada vinculada al destino guardado.
-                        val newStop = RouteStopEntity(
-                            id = 0,
-                            routeId = routeId,
-                            destinationId = newDestinationId.toInt(),
-                            addressSnapshot = address,
-                            nameSnapshot = name,
-                            latitude = latitude,
-                            longitude = longitude,
-                            stopOrder = (editedStops.maxOfOrNull {
-                                it.stopOrder
-                            } ?: 0) + 1,
-                            isCompleted = false,
-                            completedAt = null
-                        )
-
-                        editedStops.add(newStop)
-                        adapter.updateStops(editedStops)
-
-                        Toast.makeText(
-                            this@EditRouteActivity,
-                            "Destino guardado y parada añadida. Pulsa Guardar cambios para conservarla en la ruta.",
-                            Toast.LENGTH_LONG
-                        ).show()
-
-                    } catch (e: Exception) {
-                        Toast.makeText(
-                            this@EditRouteActivity,
-                            "Error al guardar el destino: ${e.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
-            .setNegativeButton("Cancelar", null)
-            .show()
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_edit_route, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.action_save_route -> {
-                saveChanges()
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
         }
     }
 

@@ -17,11 +17,14 @@
     <string name="text_starting_point">Punto de partida</string>
     <string name="text_route_summary_format">%1$d paradas · %2$d completadas</string>
     <string name="text_empty_search_destinations">No se encontraron destinos.</string>
-    <string name="text_open_route">Abrir</string>
+    <string name="text_open_route">Abrir ruta</string>
     <string name="text_resume_route">Reanudar</string>
     <string name="text_route_status_active">Estado: En curso</string>
     <string name="text_route_status_paused">Estado: Pausada</string>
     <string name="text_route_progress_format">Paradas completadas: %1$d de %2$d</string>
+    <string name="text_stop_status_completed">Completada</string>
+    <string name="text_stop_status_pending">Pendiente</string>
+    <string name="text_route_origin_format">Origen %1$s</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>
@@ -72,6 +75,9 @@
     <string name="title_address_country">País para buscar direcciones</string>
     <string name="title_app_info">Información de la aplicación</string>
     <string name="title_select_route">Seleccionar una ruta</string>
+    <string name="title_cardview_stop_number_format">Parada %1$d</string>
+    <string name="title_header_adapter_pending">Pendientes</string>
+    <string name="title_header_adapter_completed">Completadas</string>
 
     <!-- Menús -->
     <string name="menu_search_select_destinations">Buscar</string>
@@ -111,6 +117,9 @@
     <string name="content_description_return_origin_default">Regresar al punto de partida</string>
     <string name="content_description_return_origin_complete">Regreso al punto de partida completado</string>
     <string name="content_description_return_origin_pending">Regreso al punto de partida pendiente</string>
+    <string name="content_description_move_stop_up">Subir parada</string>
+    <string name="content_description_move_stop_down">Bajar parada</string>
+    <string name="content_description_remove_stop">Quitar parada</string>
 
     <!-- Array de opciones de optimización -->
     <string name="optimization_options_nearest_stop">Parada más cercana</string>
@@ -165,33 +174,37 @@
     <string name="error_calculating_route">Error al calcular la ruta: %s</string>
     <string name="error_address_country_not_found">No se pudo identificar el país seleccionado.</string>
 
+    <!-- Título de los dialogos -->
+    <string name="title_dialog_delete_destination">Eliminar dirección</string>
+    <string name="title_dialog_new_destination">Nuevo destino</string>
+    <string name="title_dialog_edit_destination">Modificar destino</string>
+    <string name="title_dialog_return_pending">Regreso pendiente</string>
+    <string name="title_dialog_finish_route">Finalizar ruta</string>
+    <string name="title_dialog_all_deliveries">¡Entregas completadas!</string>
+    <string name="title_dialog_all_stops">¡Has completado todas las paradas!</string>
+    <string name="title_dialog_confirm_return">Confirmar regreso</string>
+
+    <!-- Botones de los dialogos -->
+    <string name="btn_dialog_understood">Entendido</string>
+    <string name="btn_dialog_cancel">Cancelar</string>
+    <string name="btn_dialog_finish">Finalizar</string>
+    <string name="btn_dialog_later">Más tarde</string>
+    <string name="btn_dialog_finish_route">Finalizar ruta</string>
+    <string name="btn_dialog_not_yet">Todavía no</string>
+    <string name="btn_dialog_arrived">Sí, he llegado</string>
+
     <!-- Dialogos -->
-    <string name="dialog_delete_destination_title">Eliminar dirección</string>
     <string name="dialog_delete_destination_message">¿Deseas eliminar esta dirección?\n%1$s</string>
-    <string name="dialog_new_destination_title">Nuevo destino</string>
-    <string name="dialog_edit_destination_title">Modificar destino</string>
     <string name="dialog_selected_address_message">Dirección seleccionada:\n\n%1$s</string>
-    <string name="dialog_return_pending_title">Regreso pendiente</string>
     <string name="dialog_return_pending_message">Antes de finalizar esta ruta debes regresar al punto de partida y confirmar que has llegado.</string>
-    <string name="dialog_understood">Entendido</string>
-    <string name="dialog_finish_route_title">Finalizar ruta</string>
-    <string name="dialog_finish_route_action">Finalizar ruta</string>
     <string name="dialog_finish_route_message">¿Estás seguro de que quieres finalizar esta ruta?
         \nPodrás consultarla posteriormente en el historial.</string>
-    <string name="dialog_cancel">Cancelar</string>
-    <string name="dialog_finish">Finalizar</string>
-    <string name="dialog_all_deliveries_title">¡Entregas completadas!</string>
     <string name="dialog_all_deliveries_return_message">Has completado todos los destinos.
         \nAhora debes regresar al punto de partida para finalizar la ruta.</string>
-    <string name="dialog_all_stops_title">¡Has completado todas las paradas!</string>
     <string name="dialog_all_stops_finish_message">Has terminado todos los destinos de esta ruta.
         \n¿Quieres finalizar ahora?</string>
-    <string name="dialog_later">Más tarde</string>
-    <string name="dialog_confirm_return_title">Confirmar regreso</string>
     <string name="dialog_confirm_return_message">¿Has llegado al punto de partida?
         \nAl confirmar, podrás finalizar la ruta.</string>
-    <string name="dialog_not_yet">Todavía no</string>
-    <string name="dialog_arrived">Sí, he llegado</string>
 
     <!-- Advertencias -->
     <string name="warning_global_optimization_unavailable">La optimización global todavía no está disponible.</string>
@@ -201,10 +214,13 @@
     <string name="toast_route_saved">Ruta guardada correctamente.</string>
     <string name="toast_error_open_places">No se pudo abrir Google Places:\n%1$s</string>
     <string name="toast_error_fetch_place">Error al consultar el lugar:\n%1$s</string>
+    <string name="toast_error_querying_route">Error al consultar la ruta:\n%1$s</string>
+    <string name="toast_error_loading_route">Error al cargar la ruta: %1$s</string>
+    <string name="toast_error_saving_changes">Error al guardar los cambios: %1$s</string>
     <string name="toast_route_not_found">No se ha encontrado la ruta.</string>
     <string name="toast_route_paused">Ruta pausada.</string>
     <string name="toast_route_resumed">Ruta reanudada.</string>
-    <string name="toast_route_status_error">Error al cambiar el estado: %1$s</string>
+    <string name="toast_route_status_error">Error al cambiar el estado:\n%1$s</string>
     <string name="toast_stop_reopened">Parada devuelta a pendientes.</string>
     <string name="toast_stop_reopen_error">Error al reabrir la parada:\n%1$s</string>
     <string name="toast_stop_completed">Parada completada.</string>
@@ -227,5 +243,11 @@
     <string name="toast_destination_saved">Destino guardado correctamente</string>
     <string name="toast_destination_updated">Destino modificado correctamente</string>
     <string name="toast_no_navigation_app">No hay ninguna aplicación de mapas o navegación disponible</string>
+    <string name="toast_cannot_move_completed_stop">No puedes cambiar la posición de una parada completada.</string>
+    <string name="toast_destination_already_in_route">Esta dirección ya está en la ruta.</string>
+    <string name="toast_stop_added_pending_save">Dirección añadida. Pulsa Guardar cambios para conservarla.</string>
+    <string name="toast_route_cannot_be_modified">Esta ruta ya no se puede modificar.</string>
+    <string name="toast_cannot_delete_completed_stops">No se pueden eliminar paradas completadas.</string>
+    <string name="toast_changes_saved">Cambios guardados correctamente.</string>
 
 </resources>

@@ -68,15 +68,14 @@
 
         <TextView
             android:id="@+id/tvRouteStatus"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:textColor="@color/md_theme_tertiary_mediumContrast"
+            android:textColor="@color/rp_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@+id/tvRouteAction"
             app:layout_constraintEnd_toStartOf="@+id/tvRouteAction"
-            app:layout_constraintStart_toStartOf="@+id/tvRouteName"
             app:layout_constraintTop_toTopOf="@+id/tvRouteAction"
             tools:text="Estado de la ruta" />
 
