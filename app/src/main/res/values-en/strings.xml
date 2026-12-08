@@ -23,6 +23,7 @@
     <string name="btn_action_dialog_cancel">Cancel</string>
     <string name="btn_action_dialog_delete">Delete</string>
     <string name="btn_action_dialog_save">Save</string>
+    <string name="btn_search_address">Search</string>
     <string name="fab_select_destinations">Select destinations</string>
     <string name="btn_add_address">Add address</string>
     <string name="btn_save_route_changes">Save</string>
@@ -31,7 +32,7 @@
     <string name="title_edit_route">Modify route</string>
     <string name="title_ready_to_drive">Ready to drive</string>
     <string name="title_continue_route">Continue route</string>
-    <string name="title_my_addresses">My addresses</string>
+    <string name="title_addresses_list">Addresses list</string>
     <string name="title_route_history">Route history</string>
     <string name="title_settings">Settings</string>
     <string name="title_let_us_plan_your_route">Let\'s plan your route</string>
@@ -72,6 +73,7 @@
     <string name="comment_return_to_origin">Add the return to the origin as the final leg after completing the deliveries.</string>
     <string name="comment_select_destinations">Select the directions for the new route.</string>
     <string name="comment_no_destinations">You don\'t have any saved addresses yet.\n\nAdd destinations from the Addresses section.</string>
+    <string name="comment_addresses_list_help">Manage your saved places for your routes. Add, search, edit, delete, or start navigation from any address.</string>
     <string name="content_description_return">Return</string>
     <string name="title_dialog_delete_destination">Delete address</string>
     <string name="dialog_delete_destination_message">Do you want to delete this address?\n%1$s</string>
@@ -83,7 +85,7 @@
     <string name="content_description_direction_starting_point">Direction of the starting point</string>
     <string name="fab_add_stop">Add stop</string>
     <string name="content_description_return_to_origin">Activate or deactivate return to starting point.</string>
-    <string name="content_description_more_options">More options</string>
+    <string name="content_description_more_options">More options for %1$s</string>
     <string name="content_description_state_return_origin">State of return to origin</string>
     <string name="content_description_return_origin_default">Return to the starting point</string>
     <string name="content_description_return_origin_complete">Return to starting point completed</string>
@@ -119,7 +121,6 @@
     <string name="location_manual_format">Manual address:\n%s</string>
     <string name="title_select_destinations">Select destinations</string>
     <string name="title_places_to_visit">What places are you going to visit?</string>
-
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destination selected</item>
         <item quantity="other">%d destinations selected</item>
@@ -163,12 +164,11 @@
     <string name="btn_open_gps">Open GPS</string>
     <string name="title_dialog_edit_destination">Modify destination</string>
     <string name="title_dialog_new_destination">New destination</string>
-    <string name="dialog_selected_address_message">Selected address:\n\n%1$s</string>
+    <string name="dialog_selected_address_message">Selected address:\n%1$s\n</string>
     <string name="toast_error_open_places">Google Places could not be opened:\n%1$s</string>
     <string name="toast_error_fetch_place">Error retrieving location:\n%1$s</string>
     <string name="toast_error_querying_route">Error querying the route\n%1$s</string>
     <string name="toast_error_loading_route">Error loading route: %1$s</string>
-
     <string name="toast_error_saving_changes">Error saving changes: %1$s</string>
     <string name="toast_route_not_found">The route could not be found.</string>
     <string name="toast_route_paused">Route paused.</string>
@@ -198,6 +198,7 @@
     <string name="toast_no_navigation_app">There is no map or navigation app available</string>
     <string name="toast_cannot_move_completed_stop">You cannot change the position of a completed stop.</string>
     <string name="toast_destination_already_in_route">This address is already on the route.</string>
+    <string name="toast_duplicate_destination">This address is already saved in your destinations.</string>
     <string name="toast_stop_added_pending_save">Address added. Press Save changes to save it.</string>
     <string name="toast_route_cannot_be_modified">This route can no longer be modified.</string>
     <string name="toast_cannot_delete_completed_stops">Completed stops cannot be deleted.</string>

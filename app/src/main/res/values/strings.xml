@@ -45,6 +45,7 @@
     <string name="btn_action_dialog_cancel">Cancelar</string>
     <string name="btn_action_dialog_delete">Eliminar</string>
     <string name="btn_action_dialog_save">Guardar</string>
+    <string name="btn_search_address">Buscar</string>
 
     <!-- FloatingActionButton -->
     <string name="fab_select_destinations">Seleccionar destinos</string>
@@ -56,7 +57,7 @@
     <string name="title_edit_route">Modificar ruta</string>
     <string name="title_ready_to_drive">Listo para conducir</string>
     <string name="title_continue_route">Continuar ruta</string>
-    <string name="title_my_addresses">Mis direcciones</string>
+    <string name="title_addresses_list">Lista de direcciones</string>
     <string name="title_route_history">Historial de rutas</string>
     <string name="title_settings">Configuración</string>
     <string name="title_let_us_plan_your_route">Preparemos tu ruta</string>
@@ -105,6 +106,8 @@
     <string name="comment_no_destinations">Todavía no tienes direcciones guardadas.\n\nAñade destinos desde el apartado Direcciones.</string>
     <string name="comment_return_to_origin_default">Activa esta opción para que las nuevas rutas incluyan por defecto el regreso al origen.</string>
     <string name="comment_address_country">Limita las sugerencias al buscar o introducir direcciones.</string>
+    <string name="comment_addresses_list_help">Gestiona tus lugares guardados para tus rutas.
+        Añade, busca, edita, elimina o inicia la navegación desde cada dirección.</string>
 
     <!-- Content Description -->
     <string name="content_description_return">Volver</string>
@@ -112,7 +115,7 @@
     <string name="content_description_gps_status">Estado del GPS</string>
     <string name="content_description_direction_starting_point">Dirección del punto de partida</string>
     <string name="content_description_return_to_origin">Activar o desactivar el regreso al punto de partida</string>
-    <string name="content_description_more_options">Más opciones</string>
+    <string name="content_description_more_options">Más opciones para %1$s</string>
     <string name="content_description_state_return_origin">Estado del regreso al origen</string>
     <string name="content_description_return_origin_default">Regresar al punto de partida</string>
     <string name="content_description_return_origin_complete">Regreso al punto de partida completado</string>
@@ -195,7 +198,7 @@
 
     <!-- Dialogos -->
     <string name="dialog_delete_destination_message">¿Deseas eliminar esta dirección?\n%1$s</string>
-    <string name="dialog_selected_address_message">Dirección seleccionada:\n\n%1$s</string>
+    <string name="dialog_selected_address_message">Dirección seleccionada:\n%1$s\n</string>
     <string name="dialog_return_pending_message">Antes de finalizar esta ruta debes regresar al punto de partida y confirmar que has llegado.</string>
     <string name="dialog_finish_route_message">¿Estás seguro de que quieres finalizar esta ruta?
         \nPodrás consultarla posteriormente en el historial.</string>
@@ -234,7 +237,6 @@
     <string name="toast_route_status_query_error">No se ha podido consultar el estado de la ruta.</string>
     <string name="toast_origin_fetch_error">No se ha podido recuperar el punto de partida.</string>
     <string name="toast_navigation_error">No se ha podido abrir la aplicación de navegación.</string>
-    <string name="toast_no_coordinates">Esta parada no tiene coordenadas disponibles.</string>
     <string name="toast_invalid_route">No se ha recibido una ruta válida.</string>
     <string name="toast_stops_fetch_error">No se han podido recuperar las paradas.</string>
     <string name="toast_destination_deleted">Dirección eliminada</string>
@@ -245,9 +247,12 @@
     <string name="toast_no_navigation_app">No hay ninguna aplicación de mapas o navegación disponible</string>
     <string name="toast_cannot_move_completed_stop">No puedes cambiar la posición de una parada completada.</string>
     <string name="toast_destination_already_in_route">Esta dirección ya está en la ruta.</string>
+    <string name="toast_duplicate_destination">Esta dirección ya está guardada en tus destinos.</string>
     <string name="toast_stop_added_pending_save">Dirección añadida. Pulsa Guardar cambios para conservarla.</string>
     <string name="toast_route_cannot_be_modified">Esta ruta ya no se puede modificar.</string>
     <string name="toast_cannot_delete_completed_stops">No se pueden eliminar paradas completadas.</string>
     <string name="toast_changes_saved">Cambios guardados correctamente.</string>
+
+    <string name="toast_no_coordinates">Esta parada no tiene coordenadas disponibles.</string>
 
 </resources>

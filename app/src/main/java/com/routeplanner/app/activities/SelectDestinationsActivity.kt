@@ -161,7 +161,7 @@ class SelectDestinationsActivity : AppCompatActivity() {
         val searchView = searchItem.actionView as SearchView
 
         // Configurar el texto de ayuda.
-        searchView.queryHint = getString(R.string.search_destinations_hint)
+        searchView.queryHint = getString(R.string.hint_search_destinations)
 
         // Escuchar los cambios en el texto de búsqueda.
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {

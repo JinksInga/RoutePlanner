@@ -1,60 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@color/rp_background">
+    tools:ignore="VisualLintTextFieldSize">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rp_surface"
         android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:elevation="2dp"
-            app:menu="@menu/menu_search_address"
+            app:layout_scrollFlags="scroll|enterAlways"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="@drawable/ic_arrow_back_24"
-            app:navigationIconTint="@color/rp_text_primary"
-            app:title="@string/title_my_addresses"
-            app:titleTextColor="@color/rp_text_primary" />
+            app:title="@string/title_addresses_list" />
+
+        <TextView
+            android:id="@+id/tvScreenSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.15"
+            android:paddingHorizontal="24dp"
+            android:text="@string/comment_addresses_list_help"
+            android:textColor="@color/rp_text_secondary"
+            app:layout_scrollFlags="scroll|enterAlways"
+            tools:ignore="VisualLintLongText" />
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchViewAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_search_view"
+            app:iconifiedByDefault="false"
+            app:queryHint="@string/hint_search_destinations" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <FrameLayout
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDestinations"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:paddingBottom="88dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        tools:listitem="@layout/item_destination" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvDestinations"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="88dp"
-            tools:listitem="@layout/item_destination" />
-
-        <TextView
-            android:id="@+id/tvEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:padding="24dp"
-            android:text="@string/text_empty_saved_destinations"
-            android:textAlignment="center"
-            android:textColor="@color/rp_text_secondary"
-            android:textSize="15sp"
-            android:visibility="gone" />
-
-    </FrameLayout>
+    <TextView
+        android:id="@+id/tvEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:paddingHorizontal="24dp"
+        android:text="@string/text_empty_saved_destinations"
+        android:textAlignment="center"
+        android:textColor="@color/rp_text_secondary"
+        android:textSize="15sp"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <!-- BOTÓN FLOTANTE EXTENDIDO -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -64,10 +76,11 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="@string/btn_add_address"
-        android:textColor="@android:color/white"
-        app:backgroundTint="@color/rp_fab_translucent"
+        android:textColor="@color/md_theme_surface"
+        app:backgroundTint="@color/rp_primary"
         app:icon="@drawable/ic_add_24"
         app:iconGravity="start"
-        app:iconTint="@android:color/white" />
+        app:iconTint="@color/md_theme_surface"
+        tools:ignore="ClassNameCheck" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

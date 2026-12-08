@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -28,12 +27,17 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import androidx.core.view.isVisible
 
 class DestinationsActivity : Activity() {
 
     companion object {
         const val EXTRA_RETURN_AFTER_ADD = "returnAfterAdd"
         const val EXTRA_CREATED_DESTINATION_ID = "createdDestinationId"
+        private const val AUTOCOMPLETE_REQUEST_CODE = 1001
     }
 
     private lateinit var binding: ActivityDestinationsBinding
@@ -41,7 +45,6 @@ class DestinationsActivity : Activity() {
     private lateinit var adapter: DestinationAdapter
     private lateinit var placesClient: PlacesClient
     private var pendingDestination: DestinationEntity? = null
-    private val AUTOCOMPLETE_REQUEST_CODE = 1001
 
     private val activityScope =
         CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -76,6 +79,7 @@ class DestinationsActivity : Activity() {
         if (intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)) {
             launchNewDestinationAutocomplete()
         }
+
     }
 
     private fun configureToolbar() {
@@ -105,7 +109,8 @@ class DestinationsActivity : Activity() {
         binding.rvDestinations.adapter = adapter
     }
 
-    private fun configureButtons() {
+    private fun configureButtons()
+    {
         binding.fabAddAddress.setOnClickListener {
             launchAutocomplete(null)
         }
@@ -169,23 +174,22 @@ class DestinationsActivity : Activity() {
     }
 
     private fun configureSearch() {
-        val searchItem = binding.toolbar.menu.findItem(R.id.action_search_address)
-        val searchView = searchItem?.actionView as? SearchView
+        binding.searchViewAddress.setOnQueryTextListener(
+            object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    currentQuery = query.orEmpty()
+                    filterDestinations(currentQuery)
+                    binding.searchViewAddress.clearFocus()
+                    return true
+                }
 
-        searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                currentQuery = query.orEmpty()
-                filterDestinations(currentQuery)
-                searchView.clearFocus()
-                return true
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    currentQuery = newText.orEmpty()
+                    filterDestinations(currentQuery)
+                    return true
+                }
             }
-
-            override fun onQueryTextChange(newText: String?): Boolean {
-                currentQuery = newText.orEmpty()
-                filterDestinations(currentQuery)
-                return true
-            }
-        })
+        )
     }
 
     private fun filterDestinations(query: String) {
@@ -210,6 +214,36 @@ class DestinationsActivity : Activity() {
             } else {
                 getString(R.string.text_empty_search_destinations)
             }
+
+        binding.rvDestinations.post {
+            updateAppBarScrollBehavior()
+        }
+    }
+
+    private fun updateAppBarScrollBehavior() {
+        val canScroll =
+            binding.rvDestinations.isVisible &&
+                    (binding.rvDestinations.canScrollVertically(1) ||
+                            binding.rvDestinations.canScrollVertically(-1))
+
+        val flags = if (canScroll) {
+            com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
+                    com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+        } else {
+            0
+        }
+
+        listOf(binding.toolbar, binding.tvScreenSubtitle).forEach { view ->
+            val params = view.layoutParams as? com.google.android.material.appbar.AppBarLayout.LayoutParams
+            if (params != null && params.scrollFlags != flags) {
+                params.scrollFlags = flags
+                view.layoutParams = params
+            }
+        }
+
+        if (!canScroll) {
+            binding.appBarLayout.setExpanded(true, true)
+        }
     }
 
     private fun confirmDelete(destination: DestinationEntity) {
@@ -322,13 +356,25 @@ class DestinationsActivity : Activity() {
         val destination = pendingDestination
         val returnAfterAdd = intent.getBooleanExtra(EXTRA_RETURN_AFTER_ADD, false)
 
-        val input = EditText(this).apply {
+        val inputLayout = TextInputLayout(this).apply {
             hint = getString(R.string.hint_destination_name_optional)
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            setPadding(
+                resources.getDimensionPixelSize(R.dimen.dialog_horizontal_padding),
+                0,
+                resources.getDimensionPixelSize(R.dimen.dialog_horizontal_padding),
+                0
+            )
+        }
+
+        val input = TextInputEditText(inputLayout.context).apply {
             setSingleLine(true)
             setText(destination?.name.orEmpty())
         }
 
-        val dialog = AlertDialog.Builder(this)
+        inputLayout.addView(input)
+
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(
                 if (destination == null) {
                     getString(R.string.title_dialog_new_destination)
@@ -336,25 +382,49 @@ class DestinationsActivity : Activity() {
                     getString(R.string.title_dialog_edit_destination)
                 }
             )
-            .setMessage(getString(R.string.dialog_selected_address_message, address))
-            .setView(input)
-            .setNegativeButton(getString(R.string.btn_action_dialog_cancel)) { dialogInterface, _ ->
-                dismissOrReturnAfterCancel(dialogInterface as AlertDialog, returnAfterAdd)
+            .setMessage(getString(
+                R.string.dialog_selected_address_message,
+                address))
+            .setView(inputLayout)
+            .setNegativeButton(
+                getString(R.string.btn_action_dialog_cancel))
+            { dialogInterface, _ ->
+                dismissOrReturnAfterCancel(dialogInterface as
+                        androidx.appcompat.app.AlertDialog, returnAfterAdd)
             }
-            .setPositiveButton(getString(R.string.btn_action_dialog_save), null)
+            .setPositiveButton(getString(
+                R.string.btn_action_dialog_save),
+                null)
             .create()
 
         dialog.setOnCancelListener { dialogInterface ->
-            dismissOrReturnAfterCancel(dialogInterface as AlertDialog, returnAfterAdd)
+            dismissOrReturnAfterCancel(dialogInterface as androidx.appcompat.app.AlertDialog, returnAfterAdd)
         }
 
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { button ->
-                button.isEnabled = false
                 val name = input.text.toString()
                     .trim()
                     .takeIf { it.isNotEmpty() }
 
+                val duplicate = isDuplicateDestination(
+                    address = address,
+                    latitude = latitude,
+                    longitude = longitude,
+                    excludeId = destination?.id
+                )
+
+                if (duplicate) {
+                    Toast.makeText(
+                        this@DestinationsActivity,
+                        getString(R.string.toast_duplicate_destination),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                button.isEnabled = false
+                
                 activityScope.launch {
                     try {
                         if (destination == null) {
@@ -416,8 +486,35 @@ class DestinationsActivity : Activity() {
         dialog.show()
     }
 
+    private fun isDuplicateDestination(
+        address: String,
+        latitude: Double,
+        longitude: Double,
+        excludeId: Int? = null
+    ): Boolean {
+        val normalizedAddress = address.trim()
+        val coordinateThreshold = 0.0001
+
+        return allDestinations.any { existing ->
+            if (excludeId != null && existing.id == excludeId) {
+                return@any false
+            }
+
+            val sameAddress = existing.address.trim().equals(normalizedAddress, ignoreCase = true)
+            val existingLat = existing.latitude
+            val existingLng = existing.longitude
+
+            val sameCoordinates = existingLat != null &&
+                    existingLng != null &&
+                    kotlin.math.abs(existingLat - latitude) < coordinateThreshold &&
+                    kotlin.math.abs(existingLng - longitude) < coordinateThreshold
+
+            sameAddress || sameCoordinates
+        }
+    }
+
     private fun dismissOrReturnAfterCancel(
-        dialog: AlertDialog,
+        dialog: androidx.appcompat.app.AlertDialog,
         returnAfterAdd: Boolean
     ) {
         pendingDestination = null

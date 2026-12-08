@@ -23,14 +23,13 @@ class DestinationAdapter(
     private val onOpenInNavigation: (DestinationEntity) -> Unit
 ) : ListAdapter<DestinationEntity, DestinationAdapter.DestinationViewHolder>(DestinationDiffCallback()) {
 
-    inner class DestinationViewHolder(
+    class DestinationViewHolder(
         val binding: ItemDestinationBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): DestinationViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup,
+                                    viewType: Int): DestinationViewHolder
+    {
         val binding = ItemDestinationBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -47,12 +46,21 @@ class DestinationAdapter(
 
         holder.binding.tvAddress.text = destination.address
 
-        if (destination.name.isNullOrBlank()) {
+        if (destination.name.isNullOrBlank())
+        {
             holder.binding.tvDestinationName.visibility = View.GONE
-        } else {
+        }
+        else
+        {
             holder.binding.tvDestinationName.visibility = View.VISIBLE
             holder.binding.tvDestinationName.text = destination.name
         }
+
+        holder.binding.btnMoreOptions.contentDescription =
+            holder.binding.btnMoreOptions.context.getString(
+                R.string.content_description_more_options,
+                destination.name
+            )
 
         holder.binding.btnMoreOptions.setOnClickListener { anchor ->
             val popup = PopupMenu(anchor.context, anchor)
@@ -62,7 +70,8 @@ class DestinationAdapter(
             }
 
             // Cambia de color el ícono y el texto de la opción ELIMINAR del menú.
-            popup.menu.findItem(R.id.action_delete_destination)?.let { deleteItem ->
+            popup.menu.findItem(
+                R.id.action_delete_destination)?.let { deleteItem ->
                 val redColor = ContextCompat.getColor(anchor.context, R.color.rp_error)
                 val coloredTitle = SpannableString(deleteItem.title).apply {
                     setSpan(
@@ -101,12 +110,17 @@ class DestinationAdapter(
         }
     }
 
-    class DestinationDiffCallback : DiffUtil.ItemCallback<DestinationEntity>() {
-        override fun areItemsTheSame(oldItem: DestinationEntity, newItem: DestinationEntity): Boolean {
+    class DestinationDiffCallback : DiffUtil.ItemCallback<DestinationEntity>()
+    {
+        override fun areItemsTheSame(oldItem: DestinationEntity,
+                                     newItem: DestinationEntity): Boolean
+        {
             return oldItem.id == newItem.id
         }
 
-        override fun areContentsTheSame(oldItem: DestinationEntity, newItem: DestinationEntity): Boolean {
+        override fun areContentsTheSame(oldItem: DestinationEntity,
+                                        newItem: DestinationEntity): Boolean
+        {
             return oldItem == newItem
         }
     }

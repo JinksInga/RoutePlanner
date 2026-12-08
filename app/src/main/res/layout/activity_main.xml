@@ -246,7 +246,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="16dp"
-                    android:text="@string/title_my_addresses"
+                    android:text="@string/title_addresses_list"
                     android:textColor="@color/rp_text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
