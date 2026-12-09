@@ -58,7 +58,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapSentences"
-                android:maxLines="1" />
+                android:maxLines="1"
+                tools:ignore="VisualLintTextFieldSize" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -99,10 +100,11 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="@string/fab_add_stop"
-        android:textColor="@android:color/white"
-        app:backgroundTint="@color/rp_fab_translucent"
+        android:textColor="@color/md_theme_surface"
+        app:backgroundTint="@color/rp_primary"
         app:icon="@drawable/ic_add_24"
         app:iconGravity="textStart"
-        app:iconTint="@android:color/white" />
+        app:iconTint="@color/md_theme_surface"
+        tools:ignore="ClassNameCheck" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -4,13 +4,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/rp_background">
+    android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rp_surface"
         android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -20,9 +18,7 @@
             app:elevation="2dp"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="@drawable/ic_arrow_back_24"
-            app:navigationIconTint="@color/rp_text_primary"
-            app:title="@string/title_select_route"
-            app:titleTextColor="@color/rp_text_primary" />
+            app:title="@string/title_select_route" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

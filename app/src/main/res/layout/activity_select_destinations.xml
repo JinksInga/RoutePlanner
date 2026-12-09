@@ -4,14 +4,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/rp_background">
+    android:layout_height="match_parent">
 
-    <!-- BARRA SUPERIOR CON GESTIÓN AUTOMÁTICA DE SYSTEM UI -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/rp_surface"
         android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -21,7 +18,6 @@
             app:elevation="2dp"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="@drawable/ic_arrow_back_24"
-            app:navigationIconTint="@color/rp_text_primary"
             app:title="@string/title_select_destinations"
             app:titleTextColor="@color/rp_text_primary" />
 
@@ -45,7 +41,6 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth_max="480dp">
 
-            <!-- CABECERA -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -62,7 +57,6 @@
                 android:textColor="@color/rp_text_secondary"
                 android:textSize="14sp" />
 
-            <!-- BOTÓN AÑADIR DIRECCIÓN -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddAddress"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -75,14 +69,12 @@
                 android:text="@string/btn_add_address"
                 android:textAllCaps="false"
                 android:textColor="@color/rp_text_primary"
-                app:backgroundTint="@color/rp_surface"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_add_24"
                 app:iconGravity="textStart"
                 app:iconTint="@color/rp_text_primary"
-                app:strokeColor="@color/rp_outline" />
+                app:strokeColor="@color/rp_primary_dark" />
 
-            <!-- TARJETA CONTADOR DE DESTINOS -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDestinationCount"
                 android:layout_width="match_parent"
@@ -109,41 +101,35 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- LISTA DE DESTINOS / ESTADO VACÍO -->
-            <FrameLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvRouteDestinations"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:layout_height="match_parent"
                 android:layout_marginTop="8dp"
-                android:layout_weight="1">
-
-                <!-- paddingBottom="88dp" evita que el FAB tape el último elemento al hacer scroll -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvRouteDestinations"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:paddingBottom="88dp"
-                    tools:listitem="@android:layout/simple_list_item_2" />
-
-                <TextView
-                    android:id="@+id/tvNoDestinations"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:padding="24dp"
-                    android:text="@string/comment_no_destinations"
-                    android:textColor="@color/rp_text_secondary"
-                    android:textSize="15sp"
-                    android:visibility="gone" />
-
-            </FrameLayout>
+                android:clipToPadding="false"
+                android:paddingBottom="88dp"
+                tools:listitem="@layout/item_route_destination" />
 
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvNoDestinations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/comment_no_destinations"
+            android:textColor="@color/rp_text_secondary"
+            android:textSize="15sp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- BOTÓN FLOTANTE EXTENDIDO -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabCalculateRoute"
         android:layout_width="wrap_content"
@@ -151,11 +137,11 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="@string/fab_calculate_route"
-        android:textColor="@android:color/white"
-        app:backgroundTint="@color/rp_fab_translucent"
+        android:textColor="@color/md_theme_surface"
+        app:backgroundTint="@color/rp_primary"
         app:icon="@drawable/ic_arrow_forward_24"
         app:iconGravity="end"
-        app:iconTint="@android:color/white"
+        app:iconTint="@color/md_theme_surface"
         tools:ignore="ClassNameCheck" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

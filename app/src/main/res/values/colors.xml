@@ -168,7 +168,4 @@
     <!-- Bordes y separadores -->
     <color name="rp_outline">#B8CBE3</color>
 
-    <!-- COLORES TRANSPARENTES -->
-    <!-- ≈ 80% de opacidad (CC) sobre #1565C0 -->
-    <color name="rp_fab_translucent">#CC1565C0</color>
 </resources>
