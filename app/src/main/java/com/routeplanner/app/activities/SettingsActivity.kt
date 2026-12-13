@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.routeplanner.app.BuildConfig
 import com.routeplanner.app.R
 import com.routeplanner.app.databinding.ActivitySettingsBinding
 import com.routeplanner.app.preferences.RoutePreferences
@@ -43,6 +44,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         configureToolbar()
+        configureAppVersion()
         loadNavigationPreference()
         configureNavigationSelection()
         loadOptimizationPreference()
@@ -59,6 +61,15 @@ class SettingsActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener {
             finish()
         }
+    }
+
+    private fun configureAppVersion() {
+        val versionName = BuildConfig.VERSION_NAME
+
+        binding.tvAppVersion.text = getString(
+            R.string.text_app_version_format,
+            versionName
+        )
     }
 
     private fun loadNavigationPreference() {

@@ -25,6 +25,8 @@
     <string name="text_stop_status_completed">Completada</string>
     <string name="text_stop_status_pending">Pendiente</string>
     <string name="text_route_origin_format">Origen %1$s</string>
+    <string name="text_date_time_route_creation">Creada el %1$s a las %2$s</string>
+    <string name="text_date_time_route_completion">Finalizada el %1$s a las %2$s</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>
@@ -46,6 +48,7 @@
     <string name="btn_action_dialog_delete">Eliminar</string>
     <string name="btn_action_dialog_save">Guardar</string>
     <string name="btn_search_address">Buscar</string>
+    <string name="btn_reuse_route">Reutilizar ruta</string>
 
     <!-- FloatingActionButton -->
     <string name="fab_select_destinations">Seleccionar destinos</string>
@@ -79,6 +82,7 @@
     <string name="title_cardview_stop_number_format">Parada %1$d</string>
     <string name="title_header_adapter_pending">Pendientes</string>
     <string name="title_header_adapter_completed">Completadas</string>
+    <string name="title_history_completed_routes">Historial de rutas finalizadas</string>
 
     <!-- Menús -->
     <string name="menu_search_select_destinations">Buscar</string>
@@ -108,6 +112,7 @@
     <string name="comment_address_country">Limita las sugerencias al buscar o introducir direcciones.</string>
     <string name="comment_addresses_list_help">Gestiona tus lugares guardados para tus rutas.
         Añade, busca, edita, elimina o inicia la navegación desde cada dirección.</string>
+    <string name="comment_there_are_no_completed_routes">Todavía no tienes rutas finalizadas.</string>
 
     <!-- Content Description -->
     <string name="content_description_return">Volver</string>
@@ -123,6 +128,8 @@
     <string name="content_description_move_stop_up">Subir parada</string>
     <string name="content_description_move_stop_down">Bajar parada</string>
     <string name="content_description_remove_stop">Quitar parada</string>
+    <string name="content_description_delete_route">Eliminar ruta</string>
+    <string name="content_description_view_route">Ver ruta</string>
 
     <!-- Array de opciones de optimización -->
     <string name="optimization_options_nearest_stop">Parada más cercana</string>
@@ -186,6 +193,7 @@
     <string name="title_dialog_all_deliveries">¡Entregas completadas!</string>
     <string name="title_dialog_all_stops">¡Has completado todas las paradas!</string>
     <string name="title_dialog_confirm_return">Confirmar regreso</string>
+    <string name="title_route_destinations">Destinos de la ruta</string>
 
     <!-- Botones de los dialogos -->
     <string name="btn_dialog_understood">Entendido</string>

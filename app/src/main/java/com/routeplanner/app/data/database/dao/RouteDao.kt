@@ -51,13 +51,14 @@ interface RouteDao {
     @Query("""
         UPDATE routes
         SET status = :newStatus,
-            updatedAt = :updatedAt
-        WHERE id = :routeId
-    """)
+            updatedAt = :updatedAt,
+            completedAt = :completedAt
+        WHERE id = :routeId""")
     suspend fun updateStatus(
         routeId: Int,
         newStatus: String,
-        updatedAt: Long = System.currentTimeMillis()
+        updatedAt: Long = System.currentTimeMillis(),
+        completedAt: Long? = null
     )
 
     // Comprobar si existe una ruta activa o pausada
@@ -83,20 +84,3 @@ interface RouteDao {
         updatedAt: Long = System.currentTimeMillis()
     )
 }
-/*
-* ¿Qué funciones tendremos?
-  Función	Utilidad
- - insert()	Guardar una ruta
- - update()	Modificar sus datos
- - delete()	Eliminar una ruta
- - getAll()	Consultar todas las rutas
- - getById()	Recuperar una ruta concreta
- - getCurrentRoute()	Recuperar la ruta activa o pausada
- - getFinishedRoutes()	Consultar el historial
- - updateStatus()	Pausar, reanudar o finalizar
- - countCurrentRoutes()	Comprobar si ya existe una ruta en curso
-* Una consideración importante: la comprobación de que solo haya una ruta activa o pausada
-  deberá realizarse de forma segura al guardar o activar una ruta.
-  El method countCurrentRoutes() nos ayudará, pero por sí solo no garantiza esa regla
-  si dos operaciones ocurren simultáneamente.
-  Lo resolveremos al implementar el repositorio.*/

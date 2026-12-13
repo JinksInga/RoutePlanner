@@ -124,7 +124,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingBottom="12dp"
+            android:paddingBottom="24dp"
             tools:listitem="@layout/item_optimized_route" />
 
     </LinearLayout>

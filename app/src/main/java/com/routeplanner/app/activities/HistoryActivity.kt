@@ -54,22 +54,23 @@ class HistoryActivity : AppCompatActivity() {
         )
     }
 
-    private fun configureRecyclerView() {
-
+    private fun configureRecyclerView()
+    {
         adapter = HistoryAdapter(
             onViewRoute = { route ->
                 val intent = Intent(this, HistoryRouteActivity::class.java)
                 intent.putExtra(RouteResultActivity.EXTRA_ROUTE_ID, route.id)
                 startActivity(intent)
             },
+            onReuseRoute = { route ->
+                // Aquí defines qué hará btnReuseRoute
+            },
             onDeleteRoute = { route ->
                 confirmDeleteHistoryRoute(route)
             }
         )
 
-        binding.rvHistory.layoutManager =
-            LinearLayoutManager(this)
-
+        binding.rvHistory.layoutManager = LinearLayoutManager(this)
         binding.rvHistory.adapter = adapter
     }
 
@@ -91,7 +92,7 @@ class HistoryActivity : AppCompatActivity() {
                             Toast.LENGTH_SHORT
                         ).show()
 
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
 
                         Toast.makeText(
                             this@HistoryActivity,
@@ -109,7 +110,7 @@ class HistoryActivity : AppCompatActivity() {
             routeRepository.getFinishedRoutes()
                 .collectLatest { routes ->
 
-                    adapter.updateRoutes(routes)
+                    adapter.submitList(routes)
 
                     val isEmpty = routes.isEmpty()
 

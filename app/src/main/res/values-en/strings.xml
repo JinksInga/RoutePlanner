@@ -15,6 +15,10 @@
     <string name="text_stop_status_completed">Completed</string>
     <string name="text_stop_status_pending">Pending</string>
     <string name="text_route_origin_format">Origin %1$s</string>
+
+
+    <string name="text_date_time_route_creation">Created on %1$s at %2$s</string>
+    <string name="text_date_time_route_completion">Finished on %1$s at %2$s</string>
     <string name="hint_route_name_example">Example: Morning route</string>
     <string name="btn_current_location">Current location</string>
     <string name="btn_manual_steering">Manual steering</string>
@@ -24,6 +28,10 @@
     <string name="btn_action_dialog_delete">Delete</string>
     <string name="btn_action_dialog_save">Save</string>
     <string name="btn_search_address">Search</string>
+    <string name="content_description_view_route">View route</string>
+
+    <string name="content_description_delete_route">Delete route</string>
+    <string name="btn_reuse_route">Reuse route</string>
     <string name="fab_select_destinations">Select destinations</string>
     <string name="btn_add_address">Add address</string>
     <string name="btn_save_route_changes">Save</string>
@@ -52,6 +60,7 @@
     <string name="title_cardview_stop_number_format">Stop  %1$d</string>
     <string name="title_header_adapter_pending">Pending</string>
     <string name="title_header_adapter_completed">Completed</string>
+    <string name="title_history_completed_routes">History of completed routes</string>
     <string name="menu_search_select_destinations">Search</string>
     <string name="menu_edit_address">Edit address</string>
     <string name="menu_open_in_navigation">Open in navigation</string>
@@ -132,6 +141,7 @@
     <string name="error_address_country_not_found">The selected country could not be identified.</string>
     <string name="title_dialog_return_pending">Return pending</string>
     <string name="dialog_return_pending_message">Before finishing this route you must return to the starting point and confirm that you have arrived.</string>
+    <string name="title_route_destinations">Route Destinations</string>
     <string name="btn_dialog_understood">Understood</string>
     <string name="title_dialog_finish_route">End route</string>
     <string name="dialog_finish_route_message">Are you sure you want to complete this route? You can check it later in the history.</string>
@@ -203,5 +213,6 @@
     <string name="toast_route_cannot_be_modified">This route can no longer be modified.</string>
     <string name="toast_cannot_delete_completed_stops">Completed stops cannot be deleted.</string>
     <string name="toast_changes_saved">Changes saved successfully.</string>
+    <string name="comment_there_are_no_completed_routes">You don\'t have any completed routes yet.</string>
 
 </resources>

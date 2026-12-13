@@ -34,7 +34,7 @@
             android:clipToPadding="false"
             android:paddingHorizontal="16dp"
             android:paddingTop="12dp"
-            android:paddingBottom="16dp"
+            android:paddingBottom="24dp"
             tools:listitem="@layout/item_select_route" />
 
         <TextView

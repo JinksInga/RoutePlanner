@@ -32,19 +32,9 @@ class RouteRepository(
         routeDao.delete(route)
     }
 
-    // Obtener todas las rutas
-    fun getAllRoutes(): Flow<List<RouteEntity>> {
-        return routeDao.getAll()
-    }
-
     // Obtener una ruta concreta
     suspend fun getRouteById(routeId: Int): RouteEntity? {
         return routeDao.getById(routeId)
-    }
-
-    // Obtener la ruta activa o pausada
-    suspend fun getCurrentRoute(): RouteEntity? {
-        return routeDao.getCurrentRoute()
     }
 
     // Obtener todas las rutas activas o pausadas
@@ -75,15 +65,14 @@ class RouteRepository(
 
     // Finalizar una ruta
     suspend fun finishRoute(routeId: Int) {
+        val finishedAt = System.currentTimeMillis()
+
         routeDao.updateStatus(
             routeId = routeId,
-            newStatus = "FINISHED"
+            newStatus = "FINISHED",
+            updatedAt = finishedAt,
+            completedAt = finishedAt
         )
-    }
-
-    // Comprobar si existe una ruta activa o pausada
-    suspend fun hasCurrentRoute(): Boolean {
-        return routeDao.countCurrentRoutes() > 0
     }
 
     suspend fun createRouteWithStops(
@@ -111,19 +100,4 @@ class RouteRepository(
         return routeStopDao.getStopsByRoute(routeId).first()
     }
 
-    // Eliminar una ruta pendiente y sus paradas
-    suspend fun deletePendingRoute(routeId: Int) {
-        database.withTransaction {
-            val route = routeDao.getById(routeId)
-                ?: return@withTransaction
-
-            if (route.status == "FINISHED") {
-                throw IllegalStateException(
-                    "No se pueden eliminar rutas finalizadas desde aquí."
-                )
-            }
-
-            routeDao.delete(route)
-        }
-    }
 }

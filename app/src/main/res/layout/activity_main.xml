@@ -111,7 +111,7 @@
                     android:textColor="@color/rp_primary"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    app:drawableEndCompat="@drawable/ic_arrow_forward_24"
+                    app:drawableEndCompat="@drawable/ic_line_end_arrow_24"
                     app:drawableTint="@color/rp_primary"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="@+id/tvCommentNewRoute"
