@@ -4,15 +4,23 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.api.net.FetchPlaceRequest
+import com.google.android.libraries.places.api.net.PlacesClient
+import com.google.android.libraries.places.widget.PlaceAutocomplete
+import com.routeplanner.app.BuildConfig
 import com.routeplanner.app.R
 import com.routeplanner.app.adapters.EditRouteStopAdapter
 import com.routeplanner.app.data.database.RouteDatabase
 import com.routeplanner.app.data.database.entity.DestinationEntity
 import com.routeplanner.app.data.database.entity.RouteStopEntity
 import com.routeplanner.app.databinding.ActivityEditRouteBinding
+import com.routeplanner.app.preferences.RoutePreferences
 import com.routeplanner.app.repository.DestinationRepository
 import com.routeplanner.app.repository.RouteRepository
 import com.routeplanner.app.repository.RouteStopRepository
@@ -26,6 +34,10 @@ class EditRouteActivity : AppCompatActivity()
     private lateinit var routeStopRepository: RouteStopRepository
     private lateinit var destinationRepository: DestinationRepository
     private lateinit var adapter: EditRouteStopAdapter
+    private lateinit var placesClient: PlacesClient
+    private var editedOriginAddress: String? = null
+    private var editedOriginLatitude: Double? = null
+    private var editedOriginLongitude: Double? = null
     private var routeId: Int = -1
     private val editedStops = mutableListOf<RouteStopEntity>()
     private val savedDestinationLauncher =
@@ -53,6 +65,73 @@ class EditRouteActivity : AppCompatActivity()
             }
         }
 
+    private val originAutocompleteLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+
+            val data = result.data
+
+            if (result.resultCode != RESULT_OK || data == null)
+            {
+                return@registerForActivityResult
+            }
+
+            val prediction =
+                PlaceAutocomplete.getPredictionFromIntent(data)
+                    ?: return@registerForActivityResult
+
+            val sessionToken =
+                PlaceAutocomplete.getSessionTokenFromIntent(data)
+
+            val placeFields = listOf(
+                Place.Field.FORMATTED_ADDRESS,
+                Place.Field.LOCATION)
+
+            val request = FetchPlaceRequest.builder(
+                prediction.placeId,
+                placeFields)
+
+                .setSessionToken(sessionToken)
+                .build()
+
+            placesClient.fetchPlace(request)
+                .addOnSuccessListener { response ->
+
+                    val place = response.place
+
+                    val address = place.formattedAddress
+                        ?: prediction.getFullText(null).toString()
+
+                    val location = place.location
+
+                    if (location == null)
+                    {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.banner_message_google_no_coordinates),
+                            Toast.LENGTH_LONG).show()
+
+                        return@addOnSuccessListener
+                    }
+
+                    editedOriginAddress = address
+                    editedOriginLatitude = location.latitude
+                    editedOriginLongitude = location.longitude
+
+                    binding.tvEditRouteOrigin.text = getString(
+                        R.string.text_route_origin_format,
+                        address)
+
+                }
+                .addOnFailureListener { exception ->
+                    Toast.makeText(
+                        this,
+                        exception.localizedMessage ?: "Error al recuperar la dirección",
+                        Toast.LENGTH_LONG).show()
+                }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?)
     {
         super.onCreate(savedInstanceState)
@@ -60,20 +139,41 @@ class EditRouteActivity : AppCompatActivity()
         binding = ActivityEditRouteBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        if (!Places.isInitialized())
+        {
+            Places.initializeWithNewPlacesApiEnabled(
+                applicationContext,
+                BuildConfig.PLACES_API_KEY)
+        }
+
+        placesClient = Places.createClient(this)
+
         setSupportActionBar(binding.toolbar)
+
+        val isReusedRoute =
+            intent.getBooleanExtra(
+                "open_route_result_after_save",
+                false)
+
+        supportActionBar?.title = if (isReusedRoute)
+        {
+            getString(R.string.title_reused_route)
+        }
+        else
+        {
+            getString(R.string.title_edit_route)
+        }
 
         routeId = intent.getIntExtra(
             RouteResultActivity.EXTRA_ROUTE_ID,
-            -1
-        )
+            -1)
 
         if (routeId == -1)
         {
             Toast.makeText(
                 this,
                 getString(R.string.toast_invalid_route),
-                Toast.LENGTH_SHORT
-            ).show()
+                Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -90,7 +190,11 @@ class EditRouteActivity : AppCompatActivity()
         configureRecyclerView()
 
         binding.toolbar.setNavigationOnClickListener {
-            finish()
+            handleEditBackNavigation()
+        }
+
+        binding.tvEditRouteOrigin.setOnClickListener {
+            launchOriginAutocomplete()
         }
 
         binding.btnSaveRoute.setOnClickListener {
@@ -101,7 +205,74 @@ class EditRouteActivity : AppCompatActivity()
             showSavedDestinations()
         }
 
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true)
+            {
+                override fun handleOnBackPressed()
+                {
+                    handleEditBackNavigation()
+                }
+            }
+        )
+
         loadRoute()
+    }
+
+    private fun launchOriginAutocomplete()
+    {
+        try
+        {
+            val countryCode = RoutePreferences.getAddressCountry(this)
+
+            val intent = PlaceAutocomplete.createIntent(this)
+            {
+                setCountries(listOf(countryCode))
+            }
+
+            originAutocompleteLauncher.launch(intent)
+
+        }
+        catch (e: Exception)
+        {
+            Toast.makeText(
+                this,
+                getString(
+                    R.string.location_google_places_not_opened,
+                    e.message
+                ),Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun handleEditBackNavigation()
+    {
+        val isReusedRoute =
+            intent.getBooleanExtra(
+                "open_route_result_after_save",
+                false)
+
+        if (isReusedRoute)
+        {
+            openRouteResult()
+        }
+        else
+        {
+            finish()
+        }
+    }
+
+    private fun openRouteResult()
+    {
+        val resultIntent =
+            Intent(
+                this,
+                RouteResultActivity::class.java).apply {
+                    putExtra(
+                        RouteResultActivity.EXTRA_ROUTE_ID,
+                        routeId)
+                }
+        startActivity(resultIntent)
+        finish()
     }
 
     private fun configureRecyclerView()
@@ -169,6 +340,7 @@ class EditRouteActivity : AppCompatActivity()
             completedAt = null)
 
         editedStops.add(newStop)
+        updateStopOrders()
         adapter.submitList(editedStops.toList())
 
         Toast.makeText(
@@ -256,17 +428,27 @@ class EditRouteActivity : AppCompatActivity()
         }
 
         val current = editedStops[currentIndex]
+
         editedStops[currentIndex] = editedStops[newIndex]
         editedStops[newIndex] = current
 
+        updateStopOrders()
         adapter.submitList(editedStops.toList())
     }
 
+    private fun updateStopOrders()
+    {
+        editedStops.indices.forEach { index ->
+            editedStops[index] =
+                editedStops[index].copy(stopOrder = index + 1)
+        }
+    }
     private fun removeStop(stop: RouteStopEntity)
     {
         if (stop.isCompleted) return
 
         editedStops.remove(stop)
+        updateStopOrders()
         adapter.submitList(editedStops.toList())
     }
 
@@ -346,8 +528,14 @@ class EditRouteActivity : AppCompatActivity()
                     }
                 }
 
+                /*routeRepository.update(
+                    route.copy(name = newRouteName,
+                        updatedAt = System.currentTimeMillis()))*/
                 routeRepository.update(
                     route.copy(name = newRouteName,
+                        originAddress = editedOriginAddress ?: route.originAddress,
+                        originLatitude = editedOriginLatitude ?: route.originLatitude,
+                        originLongitude = editedOriginLongitude ?: route.originLongitude,
                         updatedAt = System.currentTimeMillis()))
 
                 Toast.makeText(

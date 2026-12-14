@@ -58,6 +58,7 @@
     <!-- Títulos -->
     <string name="title_new_route">Nueva ruta</string>
     <string name="title_edit_route">Modificar ruta</string>
+    <string name="title_reused_route">Ruta reutilizada</string>
     <string name="title_ready_to_drive">Listo para conducir</string>
     <string name="title_continue_route">Continuar ruta</string>
     <string name="title_addresses_list">Lista de direcciones</string>

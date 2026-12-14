@@ -38,6 +38,7 @@
     <string name="fab_calculate_route">Calculate route</string>
     <string name="title_new_route">New route</string>
     <string name="title_edit_route">Modify route</string>
+    <string name="title_reused_route">Reused route</string>
     <string name="title_ready_to_drive">Ready to drive</string>
     <string name="title_continue_route">Continue route</string>
     <string name="title_addresses_list">Addresses list</string>

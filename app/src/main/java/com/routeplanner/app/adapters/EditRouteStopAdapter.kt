@@ -61,9 +61,23 @@ class EditRouteStopAdapter(
             if (completed) R.string.text_stop_status_completed
             else R.string.text_stop_status_pending
         )
+        //
+        val canMoveUp = !completed &&
+                position > 0 &&
+                !getItem(position - 1).isCompleted
 
-        holder.btnMoveUp.isEnabled = !completed && position > 0
-        holder.btnMoveDown.isEnabled = !completed && position < itemCount - 1
+        val canMoveDown = !completed &&
+                position < itemCount - 1 &&
+                !getItem(position + 1).isCompleted
+
+        holder.btnMoveUp.isEnabled = canMoveUp
+        holder.btnMoveDown.isEnabled = canMoveDown
+
+        holder.btnMoveUp.alpha = if (canMoveUp) 1f else 0.5f
+        holder.btnMoveDown.alpha = if (canMoveDown) 1f else 0.5f
+        //holder.btnMoveUp.isEnabled = !completed && position > 0
+        //holder.btnMoveDown.isEnabled = !completed && position < itemCount - 1
+        //
         holder.btnRemove.isEnabled = !completed
         holder.btnRemove.alpha = if (completed) 0.5f else 1f
 
