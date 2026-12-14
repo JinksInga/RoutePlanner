@@ -33,6 +33,8 @@ import android.location.Address
 import android.os.Build
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.libraries.places.widget.model.AutocompleteListDensity
+import com.google.android.libraries.places.widget.model.AutocompleteUiCustomization
 import com.routeplanner.app.preferences.RoutePreferences
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -41,30 +43,46 @@ private suspend fun Geocoder.getAddressLineCompat(
     latitude: Double,
     longitude: Double
 ): String? {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+    {
         suspendCancellableCoroutine { continuation ->
-            getFromLocation(latitude, longitude, 1, object : Geocoder.GeocodeListener {
-                override fun onGeocode(addresses: MutableList<Address>) {
-                    if (continuation.isActive) {
-                        continuation.resume(addresses.firstOrNull()?.getAddressLine(0))
+            getFromLocation(latitude,
+                longitude,
+                1,
+                object : Geocoder.GeocodeListener
+                {
+                override fun onGeocode(addresses: MutableList<Address>)
+                {
+                    if (continuation.isActive)
+                    {
+                        continuation.resume(
+                            addresses.firstOrNull()?.getAddressLine(0))
                     }
                 }
 
-                override fun onError(errorMessage: String?) {
-                    if (continuation.isActive) {
+                override fun onError(errorMessage: String?)
+                {
+                    if (continuation.isActive)
+                    {
                         continuation.resume(null)
                     }
                 }
             })
         }
-    } else {
-        withContext(Dispatchers.IO) {
-            try {
+    }
+    else
+    {
+        withContext(Dispatchers.IO)
+        {
+            try
+            {
                 @Suppress("DEPRECATION")
                 getFromLocation(latitude, longitude, 1)
                     ?.firstOrNull()
                     ?.getAddressLine(0)
-            } catch (_: Exception) {
+            }
+            catch (_: Exception)
+            {
                 null
             }
         }
@@ -200,7 +218,8 @@ class NewRouteActivity : AppCompatActivity()
                 }
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?)
+    {
         super.onCreate(savedInstanceState)
 
         binding = ActivityNewRouteBinding.inflate(layoutInflater)
@@ -212,7 +231,8 @@ class NewRouteActivity : AppCompatActivity()
             windowInsets
         }
 
-        if (!Places.isInitialized()) {
+        if (!Places.isInitialized())
+        {
             Places.initializeWithNewPlacesApiEnabled(
                 applicationContext,
                 BuildConfig.PLACES_API_KEY
@@ -234,27 +254,29 @@ class NewRouteActivity : AppCompatActivity()
         checkLocationPermission()
     }
 
-    private fun configureToolbar() {
-        binding.toolbar.setNavigationOnClickListener {
-            finish()
-        }
+    private fun configureToolbar()
+    {
+        binding.toolbar.setNavigationOnClickListener { finish() }
     }
 
-    private fun configureOptimizationDropdown() {
+    private fun configureOptimizationDropdown()
+    {
 
         val adapter = ArrayAdapter(
             this,
             android.R.layout.simple_dropdown_item_1line,
-            optimizationOptions
-        )
+            optimizationOptions)
 
         @Suppress("UsePropertyAccessSyntax")
         binding.actOptimization.setAdapter(adapter)
 
         binding.actOptimization.setOnItemClickListener { _, _, position, _ ->
-            val optimizationType = if (position == 1) {
+            val optimizationType = if (position == 1)
+            {
                 "GLOBAL"
-            } else {
+            }
+            else
+            {
                 "NEAREST"
             }
 
@@ -268,20 +290,22 @@ class NewRouteActivity : AppCompatActivity()
     {
         val optimizationType = preferences.getString(
             "optimization_type",
-            "NEAREST"
-        )
+            "NEAREST")
 
-        val selectedOption = if (optimizationType == "GLOBAL") {
+        val selectedOption = if (optimizationType == "GLOBAL")
+        {
             optimizationOptions[1]
-        } else {
+        }
+        else
+        {
             optimizationOptions[0]
         }
 
         binding.actOptimization.setText(selectedOption, false)
     }
 
-    private fun checkLocationPermission() {
-
+    private fun checkLocationPermission()
+    {
         val fineGranted = ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.ACCESS_FINE_LOCATION
@@ -292,24 +316,27 @@ class NewRouteActivity : AppCompatActivity()
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
 
-        if (fineGranted || coarseGranted) {
+        if (fineGranted || coarseGranted)
+        {
             getCurrentLocation()
-        } else {
+        }
+        else
+        {
             locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION)
             )
         }
     }
 
-    private fun loadReturnToOriginPreference() {
+    private fun loadReturnToOriginPreference()
+    {
         binding.switchReturnToOrigin.isChecked =
             preferences.getBoolean("return_to_origin_default", false)
     }
 
-    private fun configureButtons() {
+    private fun configureButtons()
+    {
 
         binding.btnCurrentLocation.setOnClickListener {
             checkLocationPermission()
@@ -324,15 +351,16 @@ class NewRouteActivity : AppCompatActivity()
         }
     }
 
-    private fun continueToDestinations() {
-
+    private fun continueToDestinations()
+    {
         // Validar el nombre de la ruta.
         val routeName = binding.etRouteName.text
             ?.toString()
             ?.trim()
             .orEmpty()
 
-        if (routeName.isBlank()) {
+        if (routeName.isBlank())
+        {
             binding.tilRouteName.error = getString(R.string.error_edittext_route_name_required)
             binding.etRouteName.requestFocus()
             return
@@ -385,27 +413,38 @@ class NewRouteActivity : AppCompatActivity()
         startActivity(intent)
     }
 
-    private fun launchOriginAutocomplete() {
-        try {
+    private fun launchOriginAutocomplete()
+    {
+        try
+        {
             val countryCode = RoutePreferences.getAddressCountry(this)
 
-            val intent = PlaceAutocomplete.createIntent(this) {
+            val intent = PlaceAutocomplete.createIntent(this)
+            {
                 setCountries(listOf(countryCode))
+
+                setAutocompleteUiCustomization(
+                    AutocompleteUiCustomization.builder()
+                        .listDensity(AutocompleteListDensity.MULTI_LINE)
+                        .theme(R.style.Theme_RoutePlanner_PlacesAutocomplete)
+                        .build())
             }
+
             originAutocompleteLauncher.launch(intent)
-        } catch (e: Exception) {
+        }
+        catch (e: Exception)
+        {
             showBannerState(
                 getString(
                     R.string.location_google_places_not_opened,
                     e.message
                 ),
-                BannerType.ERROR
-            )
+                BannerType.ERROR)
         }
     }
 
-    private fun getCurrentLocation() {
-
+    private fun getCurrentLocation()
+    {
         cancellationTokenSource?.cancel()
         cancellationTokenSource = CancellationTokenSource()
 
@@ -413,28 +452,27 @@ class NewRouteActivity : AppCompatActivity()
             getString(R.string.banner_message_getting_location),
             BannerType.LOADING)
 
-        try {
+        try
+        {
             fusedLocationClient.getCurrentLocation(
                 Priority.PRIORITY_HIGH_ACCURACY,
                 cancellationTokenSource!!.token
             ).addOnSuccessListener { location ->
 
-                if (location != null) {
-
+                if (location != null)
+                {
                     lifecycleScope.launch {
 
                         val geocoder = Geocoder(
                             this@NewRouteActivity,
-                            Locale.forLanguageTag("es-ES")
-                        )
+                            Locale.forLanguageTag("es-ES"))
 
                         val address = geocoder.getAddressLineCompat(
                             location.latitude,
-                            location.longitude
-                        )
+                            location.longitude)
 
-                        if (address.isNullOrBlank()) {
-
+                        if (address.isNullOrBlank())
+                        {
                             // No tenemos una dirección válida.
                             selectedOriginLatitude = null
                             selectedOriginLongitude = null
@@ -449,8 +487,9 @@ class NewRouteActivity : AppCompatActivity()
                                 BannerType.WARNING
                             )
 
-                        } else {
-
+                        }
+                        else
+                        {
                             // Ubicación y dirección válidas.
                             selectedOriginLatitude = location.latitude
                             selectedOriginLongitude = location.longitude
@@ -463,19 +502,19 @@ class NewRouteActivity : AppCompatActivity()
 
                             showBannerState(
                                 getString(R.string.banner_message_location_success),
-                                BannerType.SUCCESS
-                            )
+                                BannerType.SUCCESS)
 
                             delay(2000.milliseconds)
                             binding.bannerStatus.visibility = View.GONE
                         }
                     }
 
-                } else {
+                }
+                else
+                {
                     showBannerState(
                         getString(R.string.banner_message_location_error),
-                        BannerType.ERROR
-                    )
+                        BannerType.ERROR)
                 }
 
             }.addOnFailureListener {
@@ -493,7 +532,8 @@ class NewRouteActivity : AppCompatActivity()
         }
     }
 
-    private fun showBannerState(message: String, type: BannerType) {
+    private fun showBannerState(message: String, type: BannerType)
+    {
         binding.bannerStatus.visibility = View.VISIBLE
         binding.tvBannerMessage.text = message
 
@@ -522,11 +562,16 @@ class NewRouteActivity : AppCompatActivity()
     }
 
     // Enum para clasificar los estados
-    enum class BannerType {
-        LOADING, SUCCESS, WARNING, ERROR
+    enum class BannerType
+    {
+        LOADING,
+        SUCCESS,
+        WARNING,
+        ERROR
     }
 
-    override fun onDestroy() {
+    override fun onDestroy()
+    {
         cancellationTokenSource?.cancel()
         super.onDestroy()
     }

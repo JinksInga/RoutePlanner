@@ -31,6 +31,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import androidx.core.view.isVisible
+import com.google.android.libraries.places.widget.model.AutocompleteListDensity
+import com.google.android.libraries.places.widget.model.AutocompleteUiCustomization
 
 class DestinationsActivity : Activity() {
 
@@ -151,6 +153,12 @@ class DestinationsActivity : Activity() {
             val countryCode = RoutePreferences.getAddressCountry(this)
             val intent = PlaceAutocomplete.createIntent(this) {
                 setCountries(listOf(countryCode))
+
+                setAutocompleteUiCustomization(
+                    AutocompleteUiCustomization.builder()
+                        .listDensity(AutocompleteListDensity.MULTI_LINE)
+                        .theme(R.style.Theme_RoutePlanner_PlacesAutocomplete)
+                        .build())
                 setInitialQuery(destination?.address ?: "")
             }
 

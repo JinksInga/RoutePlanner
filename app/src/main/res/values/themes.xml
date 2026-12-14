@@ -73,6 +73,25 @@
         <item name="postSplashScreenTheme">
             @style/Theme.RoutePlanner
         </item>
+    </style>
+
+    <style name="Theme.RoutePlanner.PlacesAutocomplete" parent="PlacesMaterialTheme">
+
+        <!-- Colores principales -->
+        <item name="placesColorPrimary">@color/rp_primary</item>
+        <item name="placesColorSurface">@color/rp_surface</item>
+        <item name="placesColorOnSurface">@color/rp_text_primary</item>
+        <item name="placesColorOnSurfaceVariant">@color/rp_text_secondary</item>
+
+        <!-- Bordes y contenedores -->
+        <item name="placesColorOutlineDecorative">@color/rp_outline</item>
+        <item name="placesColorSecondaryContainer">@color/rp_icon_background</item>
+        <item name="placesColorOnSecondaryContainer">@color/rp_text_primary</item>
+
+        <!-- Apariencia -->
+        <item name="placesCornerRadius">16dp</item>
+        <item name="placesSpacingSmall">8dp</item>
+        <item name="placesSpacingMedium">16dp</item>
 
     </style>
 </resources>

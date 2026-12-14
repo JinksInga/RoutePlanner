@@ -58,8 +58,7 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
     </style>
 
-    <style name="Theme.RoutePlanner.Splash"
-        parent="Theme.SplashScreen">
+    <style name="Theme.RoutePlanner.Splash" parent="Theme.SplashScreen">
 
         <item name="windowSplashScreenBackground">#101D32</item>
 
@@ -72,4 +71,5 @@
         </item>
 
     </style>
+
 </resources>

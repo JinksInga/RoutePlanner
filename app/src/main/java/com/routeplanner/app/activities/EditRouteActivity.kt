@@ -13,6 +13,8 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.widget.PlaceAutocomplete
+import com.google.android.libraries.places.widget.model.AutocompleteListDensity
+import com.google.android.libraries.places.widget.model.AutocompleteUiCustomization
 import com.routeplanner.app.BuildConfig
 import com.routeplanner.app.R
 import com.routeplanner.app.adapters.EditRouteStopAdapter
@@ -228,6 +230,12 @@ class EditRouteActivity : AppCompatActivity()
             val intent = PlaceAutocomplete.createIntent(this)
             {
                 setCountries(listOf(countryCode))
+
+                setAutocompleteUiCustomization(
+                    AutocompleteUiCustomization.builder()
+                        .listDensity(AutocompleteListDensity.MULTI_LINE)
+                        .theme(R.style.Theme_RoutePlanner_PlacesAutocomplete)
+                        .build())
             }
 
             originAutocompleteLauncher.launch(intent)
@@ -528,9 +536,6 @@ class EditRouteActivity : AppCompatActivity()
                     }
                 }
 
-                /*routeRepository.update(
-                    route.copy(name = newRouteName,
-                        updatedAt = System.currentTimeMillis()))*/
                 routeRepository.update(
                     route.copy(name = newRouteName,
                         originAddress = editedOriginAddress ?: route.originAddress,
