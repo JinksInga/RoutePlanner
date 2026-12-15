@@ -95,11 +95,19 @@ class RouteRepository(
         }
     }
 
-    suspend fun reuseFinishedRoute(routeId: Int): Long? {
+    suspend fun createReusedRoute(
+        sourceRouteId: Int,
+        newRouteName: String,
+        originAddress: String,
+        originLatitude: Double,
+        originLongitude: Double,
+        editedStops: List<RouteStopEntity>
+    ): Long? {
+
         return database.withTransaction {
 
             // Recuperar la ruta original
-            val originalRoute = routeDao.getById(routeId)
+            val originalRoute = routeDao.getById(sourceRouteId)
                 ?: return@withTransaction null
 
             // Solo permitir reutilizar rutas finalizadas
@@ -107,16 +115,15 @@ class RouteRepository(
                 return@withTransaction null
             }
 
-            // Recuperar las paradas originales
-            val originalStops = routeStopDao
-                .getStopsByRoute(routeId)
-                .first()
-
             val currentTime = System.currentTimeMillis()
 
-            // Crear una nueva ruta
+            // Preparar la nueva ruta
             val newRoute = originalRoute.copy(
                 id = 0,
+                name = newRouteName,
+                originAddress = originAddress,
+                originLatitude = originLatitude,
+                originLongitude = originLongitude,
                 status = "ACTIVE",
                 returnToOriginCompleted = false,
                 createdAt = currentTime,
@@ -130,16 +137,18 @@ class RouteRepository(
             // Insertar la nueva ruta
             val newRouteId = routeDao.insert(newRoute).toInt()
 
-            // Copiar las paradas como pendientes
-            val newStops = originalStops.map { stop ->
+            // Preparar las paradas para la nueva ruta
+            val newStops = editedStops.mapIndexed { index, stop ->
                 stop.copy(
                     id = 0,
                     routeId = newRouteId,
+                    stopOrder = index + 1,
                     isCompleted = false,
                     completedAt = null
                 )
             }
 
+            // Insertar todas las paradas
             routeStopDao.insertAll(newStops)
 
             newRouteId.toLong()

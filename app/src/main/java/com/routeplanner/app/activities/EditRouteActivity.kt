@@ -15,6 +15,7 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.libraries.places.widget.PlaceAutocomplete
 import com.google.android.libraries.places.widget.model.AutocompleteListDensity
 import com.google.android.libraries.places.widget.model.AutocompleteUiCustomization
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.routeplanner.app.BuildConfig
 import com.routeplanner.app.R
 import com.routeplanner.app.adapters.EditRouteStopAdapter
@@ -28,6 +29,7 @@ import com.routeplanner.app.repository.RouteRepository
 import com.routeplanner.app.repository.RouteStopRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class EditRouteActivity : AppCompatActivity()
 {
@@ -41,6 +43,7 @@ class EditRouteActivity : AppCompatActivity()
     private var editedOriginLatitude: Double? = null
     private var editedOriginLongitude: Double? = null
     private var routeId: Int = -1
+    private var sourceRouteId: Int = -1
     private val editedStops = mutableListOf<RouteStopEntity>()
     private val savedDestinationLauncher =
         registerForActivityResult(
@@ -166,11 +169,22 @@ class EditRouteActivity : AppCompatActivity()
             getString(R.string.title_edit_route)
         }
 
-        routeId = intent.getIntExtra(
+        val requestedRouteId = intent.getIntExtra(
             RouteResultActivity.EXTRA_ROUTE_ID,
-            -1)
+            -1
+        )
 
-        if (routeId == -1)
+        if (isReusedRoute)
+        {
+            sourceRouteId = requestedRouteId
+        }
+        else
+        {
+            routeId = requestedRouteId
+        }
+
+        if ((isReusedRoute && sourceRouteId == -1) ||
+            (!isReusedRoute && routeId == -1))
         {
             Toast.makeText(
                 this,
@@ -252,21 +266,27 @@ class EditRouteActivity : AppCompatActivity()
         }
     }
 
-    private fun handleEditBackNavigation()
-    {
-        val isReusedRoute =
-            intent.getBooleanExtra(
-                "open_route_result_after_save",
-                false)
+    private fun handleEditBackNavigation() {
 
-        if (isReusedRoute)
-        {
-            openRouteResult()
-        }
-        else
-        {
+        val isReusedRoute = intent.getBooleanExtra(
+            "open_route_result_after_save",
+            false
+        )
+
+        // La edición normal conserva su comportamiento actual
+        if (!isReusedRoute) {
             finish()
+            return
         }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.title_dialog_cancel_reused_route)
+            .setMessage(R.string.message_dialog_cancel_reused_route)
+            .setNegativeButton(R.string.btn_dialog_continue_editing, null)
+            .setPositiveButton(R.string.btn_dialog_exit_without_saving) { _, _ ->
+                finish()
+            }
+            .show()
     }
 
     private fun openRouteResult()
@@ -360,60 +380,94 @@ class EditRouteActivity : AppCompatActivity()
     private fun loadRoute()
     {
         lifecycleScope.launch {
-            try
-            {
-                val route = routeRepository.getRouteById(routeId)
+            try {
+                val isReusedRoute = intent.getBooleanExtra(
+                    "open_route_result_after_save",
+                    false
+                )
 
-                if (route == null || route.status == "FINISHED")
-                {
+                val originalRouteId = if (isReusedRoute) {
+                    sourceRouteId
+                } else {
+                    routeId
+                }
+
+                val route = routeRepository.getRouteById(originalRouteId)
+
+                if (
+                    route == null ||
+                    (isReusedRoute && route.status != "FINISHED") ||
+                    (!isReusedRoute && route.status == "FINISHED")
+                ) {
                     Toast.makeText(
                         this@EditRouteActivity,
                         getString(R.string.toast_route_cannot_be_modified),
-                        Toast.LENGTH_LONG).show()
+                        Toast.LENGTH_LONG
+                    ).show()
                     finish()
                     return@launch
                 }
 
                 binding.etEditRouteName.setText(route.name)
+
                 binding.tvEditRouteOrigin.text = getString(
                     R.string.text_route_origin_format,
-                    route.originAddress)
+                    route.originAddress
+                )
 
                 val stops = routeStopRepository
-                    .getStopsByRoute(routeId)
+                    .getStopsByRoute(originalRouteId)
                     .first()
 
                 val stopsWithNames = stops.map { stop ->
-                    if (stop.nameSnapshot.isNullOrBlank() && stop.destinationId != null)
-                    {
-                        val destination = destinationRepository.getDestination(stop.destinationId)
-                        if (destination != null && !destination.name.isNullOrBlank())
-                        {
-                            stop.copy(nameSnapshot = destination.name)
-                        }
-                        else
-                        {
-                            stop
+                    var updatedStop = stop
+
+                    if (
+                        stop.nameSnapshot.isNullOrBlank() &&
+                        stop.destinationId != null
+                    ) {
+                        val destination = destinationRepository
+                            .getDestination(stop.destinationId)
+
+                        if (destination != null &&
+                            !destination.name.isNullOrBlank()
+                        ) {
+                            updatedStop = stop.copy(
+                                nameSnapshot = destination.name
+                            )
                         }
                     }
-                    else
-                    {
-                        stop
+
+                    if (isReusedRoute) {
+                        updatedStop.copy(
+                            id = 0,
+                            routeId = -1,
+                            isCompleted = false,
+                            completedAt = null
+                        )
+                    } else {
+                        updatedStop
                     }
                 }
 
                 editedStops.clear()
                 editedStops.addAll(stopsWithNames)
+
+                updateStopOrders()
                 adapter.submitList(editedStops.toList())
             }
-            catch (e: Exception)
-            {
+            catch (e: CancellationException) {
+                throw e
+            }
+            catch (e: Exception) {
                 Toast.makeText(
                     this@EditRouteActivity,
                     getString(
                         R.string.toast_error_loading_route,
-                        e.message ?: ""),
-                    Toast.LENGTH_LONG).show()
+                        e.message ?: ""
+                    ),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -465,14 +519,28 @@ class EditRouteActivity : AppCompatActivity()
         lifecycleScope.launch {
             try
             {
-                val route = routeRepository.getRouteById(routeId)
+                val isReusedRoute = intent.getBooleanExtra(
+                    "open_route_result_after_save",
+                    false
+                )
 
-                if (route == null || route.status == "FINISHED")
+                val routeToLoad = if (isReusedRoute) {
+                    sourceRouteId
+                } else {
+                    routeId
+                }
+
+                val route = routeRepository.getRouteById(routeToLoad)
+
+                if (route == null ||
+                    (isReusedRoute && route.status != "FINISHED") ||
+                    (!isReusedRoute && route.status == "FINISHED"))
                 {
                     Toast.makeText(
                         this@EditRouteActivity,
                         getString(R.string.toast_route_cannot_be_modified),
-                        Toast.LENGTH_LONG).show()
+                        Toast.LENGTH_LONG
+                    ).show()
                     finish()
                     return@launch
                 }
@@ -491,6 +559,44 @@ class EditRouteActivity : AppCompatActivity()
                 }
 
                 binding.tilEditRouteName.error = null
+
+                if (isReusedRoute)
+                {
+                    val newRouteId = routeRepository.createReusedRoute(
+                        sourceRouteId = sourceRouteId,
+                        newRouteName = newRouteName,
+                        originAddress = editedOriginAddress ?: route.originAddress,
+                        originLatitude = editedOriginLatitude ?: route.originLatitude,
+                        originLongitude = editedOriginLongitude ?: route.originLongitude,
+                        editedStops = editedStops.toList()
+                    )
+
+                    if (newRouteId == null)
+                    {
+                        Toast.makeText(
+                            this@EditRouteActivity,
+                            getString(R.string.toast_route_cannot_be_modified),
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                        /* El return@launch es importante:
+                        * Evita que después se ejecute el código de actualización normal
+                        * sobre la ruta original.*/
+                        return@launch
+                    }
+
+                    // Ahora la nueva ruta ya existe en Room
+                    routeId = newRouteId.toInt()
+
+                    Toast.makeText(
+                        this@EditRouteActivity,
+                        getString(R.string.toast_changes_saved),
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    openRouteResult()
+                    return@launch
+                }
 
                 val originalStops = routeStopRepository
                     .getStopsByRoute(routeId)

@@ -15,7 +15,6 @@ import com.routeplanner.app.databinding.ActivityHistoryBinding
 import com.routeplanner.app.repository.RouteRepository
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 class HistoryActivity : AppCompatActivity()
 {
@@ -125,49 +124,18 @@ class HistoryActivity : AppCompatActivity()
     }
 
     private fun reuseRoute(route: RouteEntity) {
-        lifecycleScope.launch {
-            try {
-                val newRouteId = routeRepository.reuseFinishedRoute(route.id)
-
-                if (newRouteId == null) {
-                    Toast.makeText(
-                        this@HistoryActivity,
-                        "No se ha podido reutilizar la ruta",
-                        Toast.LENGTH_LONG
-                    ).show()
-
-                    return@launch
-                }
-
-                Toast.makeText(
-                    this@HistoryActivity,
-                    "Ruta reutilizada correctamente",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                val intent = Intent(
-                    this@HistoryActivity,
-                    EditRouteActivity::class.java
-                ).apply {
-                    putExtra(
-                        RouteResultActivity.EXTRA_ROUTE_ID,
-                        newRouteId.toInt()
-                    )
-                    putExtra("open_route_result_after_save", true)
-                }
-
-                startActivity(intent)
-
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this@HistoryActivity,
-                    "Error al reutilizar la ruta: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
+        val intent = Intent(
+            this@HistoryActivity,
+            EditRouteActivity::class.java
+        ).apply {
+            putExtra(
+                RouteResultActivity.EXTRA_ROUTE_ID,
+                route.id
+            )
+            putExtra("open_route_result_after_save", true)
         }
+
+        startActivity(intent)
     }
 
 }

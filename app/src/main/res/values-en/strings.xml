@@ -161,6 +161,10 @@
         \nBy confirming, you can end the route.</string>
     <string name="btn_dialog_not_yet">Not yet</string>
     <string name="btn_dialog_arrived">Yes, I\'ve arrived</string>
+    <string name="title_dialog_cancel_reused_route">Cancel recovered route?</string>
+    <string name="message_dialog_cancel_reused_route">The edition is being cancelled. No new route will be saved and the original route in history will remain intact.</string>
+    <string name="btn_dialog_continue_editing">Continue editing</string>
+    <string name="btn_dialog_exit_without_saving">Exit without saving</string>
     <string name="warning_global_optimization_unavailable">Global optimization is not yet available.</string>
     <string name="warning_destinations_missing_coordinates">Some destinations don\'t have coordinates. Check their addresses.</string>
     <string name="toast_route_saved">Route saved successfully.</string>

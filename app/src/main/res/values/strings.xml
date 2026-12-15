@@ -218,6 +218,12 @@
     <string name="dialog_confirm_return_message">¿Has llegado al punto de partida?
         \nAl confirmar, podrás finalizar la ruta.</string>
 
+    <!-- Diálogo de cancelación de ruta recuperada -->
+    <string name="title_dialog_cancel_reused_route">¿Cancelar ruta recuperada?</string>
+    <string name="message_dialog_cancel_reused_route">Se va a cancelar la edición. No se guardará ninguna ruta nueva y la ruta original del historial permanecerá intacta.</string>
+    <string name="btn_dialog_continue_editing">Seguir editando</string>
+    <string name="btn_dialog_exit_without_saving">Salir sin guardar</string>
+
     <!-- Advertencias -->
     <string name="warning_global_optimization_unavailable">La optimización global todavía no está disponible.</string>
     <string name="warning_destinations_missing_coordinates">Hay destinos sin coordenadas. Revisa sus direcciones.</string>
