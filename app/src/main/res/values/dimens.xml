@@ -3,4 +3,6 @@
 
     <dimen name="dialog_horizontal_padding">24dp</dimen>
 
+    <dimen name="save_button_icon_padding">8dp</dimen>
+
 </resources>

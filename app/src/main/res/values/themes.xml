@@ -59,7 +59,9 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
     </style>
 
-    <style name="Theme.RoutePlanner" parent="Base.Theme.RoutePlanner" />
+    <style name="Theme.RoutePlanner" parent="Base.Theme.RoutePlanner">
+        <item name="subtitleTextColor">@color/rp_surface</item>
+    </style>
 
     <style name="Theme.RoutePlanner.Splash"
         parent="Theme.SplashScreen">

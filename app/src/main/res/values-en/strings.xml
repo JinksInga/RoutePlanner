@@ -14,9 +14,6 @@
     <string name="text_route_progress_format">Stops completed: %1$d de %2$d</string>
     <string name="text_stop_status_completed">Completed</string>
     <string name="text_stop_status_pending">Pending</string>
-    <string name="text_route_origin_format">Origin %1$s</string>
-
-
     <string name="text_date_time_route_creation">Created on %1$s at %2$s</string>
     <string name="text_date_time_route_completion">Finished on %1$s at %2$s</string>
     <string name="hint_route_name_example">Example: Morning route</string>
@@ -29,7 +26,6 @@
     <string name="btn_action_dialog_save">Save</string>
     <string name="btn_search_address">Search</string>
     <string name="content_description_view_route">View route</string>
-
     <string name="content_description_delete_route">Delete route</string>
     <string name="btn_reuse_route">Reuse route</string>
     <string name="fab_select_destinations">Select destinations</string>

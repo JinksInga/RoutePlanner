@@ -75,9 +75,7 @@ class EditRouteStopAdapter(
 
         holder.btnMoveUp.alpha = if (canMoveUp) 1f else 0.5f
         holder.btnMoveDown.alpha = if (canMoveDown) 1f else 0.5f
-        //holder.btnMoveUp.isEnabled = !completed && position > 0
-        //holder.btnMoveDown.isEnabled = !completed && position < itemCount - 1
-        //
+
         holder.btnRemove.isEnabled = !completed
         holder.btnRemove.alpha = if (completed) 0.5f else 1f
 

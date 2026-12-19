@@ -1,11 +1,13 @@
 package com.routeplanner.app.activities
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.libraries.places.api.Places
@@ -44,6 +46,7 @@ class EditRouteActivity : AppCompatActivity()
     private var editedOriginLongitude: Double? = null
     private var routeId: Int = -1
     private var sourceRouteId: Int = -1
+    private var lastCollapseState: Boolean? = null
     private val editedStops = mutableListOf<RouteStopEntity>()
     private val savedDestinationLauncher =
         registerForActivityResult(
@@ -124,9 +127,7 @@ class EditRouteActivity : AppCompatActivity()
                     editedOriginLatitude = location.latitude
                     editedOriginLongitude = location.longitude
 
-                    binding.tvEditRouteOrigin.text = getString(
-                        R.string.text_route_origin_format,
-                        address)
+                    binding.etEditRouteOrigin.setText(address)
 
                 }
                 .addOnFailureListener { exception ->
@@ -154,6 +155,8 @@ class EditRouteActivity : AppCompatActivity()
         placesClient = Places.createClient(this)
 
         setSupportActionBar(binding.toolbar)
+
+        configureSaveButtonOnCollapse()
 
         val isReusedRoute =
             intent.getBooleanExtra(
@@ -209,9 +212,21 @@ class EditRouteActivity : AppCompatActivity()
             handleEditBackNavigation()
         }
 
-        binding.tvEditRouteOrigin.setOnClickListener {
+        binding.etEditRouteOrigin.setOnClickListener {
             launchOriginAutocomplete()
         }
+
+
+        val whiteHintColor = ColorStateList.valueOf(
+            ContextCompat.getColor(this, R.color.rp_surface)
+        )
+
+        binding.tilEditRouteName.defaultHintTextColor = whiteHintColor
+
+        binding.tilEditRouteOrigin.setEndIconOnClickListener {
+            launchOriginAutocomplete()
+        }
+        binding.tilEditRouteOrigin.defaultHintTextColor = whiteHintColor
 
         binding.btnSaveRoute.setOnClickListener {
             saveChanges()
@@ -233,6 +248,76 @@ class EditRouteActivity : AppCompatActivity()
         )
 
         loadRoute()
+    }
+
+    private fun configureSaveButtonOnCollapse()
+    {
+        binding.appBarLayout3.addOnOffsetChangedListener {
+                appBarLayout, verticalOffset ->
+
+            val isCollapsed =
+                verticalOffset <= -appBarLayout.totalScrollRange
+
+            // Solo actuar cuando cambia el estado
+            if (lastCollapseState == isCollapsed) {
+                return@addOnOffsetChangedListener
+            }
+
+            lastCollapseState = isCollapsed
+
+            // Botón Guardar: transparencia y escala
+            binding.btnSaveRoute.animate()
+                .alpha(0f)
+                .scaleX(0.85f)
+                .scaleY(0.85f)
+                .setDuration(180)
+                .withEndAction {
+
+                    binding.btnSaveRoute.text = if (isCollapsed) {
+                        ""
+                    } else {
+                        getString(R.string.btn_save_route_changes)
+                    }
+
+                    binding.btnSaveRoute.iconPadding = if (isCollapsed) {
+                        0
+                    } else {
+                        resources.getDimensionPixelSize(
+                            R.dimen.save_button_icon_padding
+                        )
+                    }
+
+                    binding.btnSaveRoute.animate()
+                        .alpha(1f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(250)
+                        .start()
+                }
+                .start()
+
+            // Subtítulo de la Toolbar
+            binding.toolbar.animate()
+                .alpha(0f)
+                .setDuration(180)
+                .withEndAction {
+
+                    supportActionBar?.subtitle = if (isCollapsed) {
+                        binding.etEditRouteName.text?.toString()?.trim().orEmpty()
+                    } else {
+                        ""
+                    }
+
+                    binding.toolbar.animate()
+                        .alpha(1f)
+                        .setDuration(250)
+                        .start()
+                }
+                .start()
+        }
+
+        binding.btnSaveRoute.contentDescription =
+            getString(R.string.btn_save_route_changes)
     }
 
     private fun launchOriginAutocomplete()
@@ -410,10 +495,7 @@ class EditRouteActivity : AppCompatActivity()
 
                 binding.etEditRouteName.setText(route.name)
 
-                binding.tvEditRouteOrigin.text = getString(
-                    R.string.text_route_origin_format,
-                    route.originAddress
-                )
+                binding.etEditRouteOrigin.setText(route.originAddress)
 
                 val stops = routeStopRepository
                     .getStopsByRoute(originalRouteId)

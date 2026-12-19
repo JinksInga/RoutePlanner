@@ -24,7 +24,6 @@
     <string name="text_route_progress_format">Paradas completadas: %1$d de %2$d</string>
     <string name="text_stop_status_completed">Completada</string>
     <string name="text_stop_status_pending">Pendiente</string>
-    <string name="text_route_origin_format">Origen %1$s</string>
     <string name="text_date_time_route_creation">Creada el %1$s a las %2$s</string>
     <string name="text_date_time_route_completion">Finalizada el %1$s a las %2$s</string>
 
