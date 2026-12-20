@@ -5,4 +5,7 @@
 
     <dimen name="save_button_icon_padding">8dp</dimen>
 
+    <dimen name="card_stroke_width_default">1dp</dimen>
+    <dimen name="card_stroke_width_highlight">2dp</dimen>
+
 </resources>

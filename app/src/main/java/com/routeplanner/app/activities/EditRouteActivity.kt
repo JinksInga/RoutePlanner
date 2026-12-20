@@ -252,7 +252,7 @@ class EditRouteActivity : AppCompatActivity()
 
     private fun configureSaveButtonOnCollapse()
     {
-        binding.appBarLayout3.addOnOffsetChangedListener {
+        binding.appBarLayout.addOnOffsetChangedListener {
                 appBarLayout, verticalOffset ->
 
             val isCollapsed =
@@ -380,10 +380,10 @@ class EditRouteActivity : AppCompatActivity()
             Intent(
                 this,
                 RouteResultActivity::class.java).apply {
-                    putExtra(
-                        RouteResultActivity.EXTRA_ROUTE_ID,
-                        routeId)
-                }
+                putExtra(
+                    RouteResultActivity.EXTRA_ROUTE_ID,
+                    routeId)
+            }
         startActivity(resultIntent)
         finish()
     }
@@ -407,7 +407,7 @@ class EditRouteActivity : AppCompatActivity()
             putExtra(
                 SelectDestinationsActivity.EXTRA_PICK_SINGLE_DESTINATION,
                 true)
-            }
+        }
 
         savedDestinationLauncher.launch(intent)
     }
@@ -454,7 +454,22 @@ class EditRouteActivity : AppCompatActivity()
 
         editedStops.add(newStop)
         updateStopOrders()
-        adapter.submitList(editedStops.toList())
+
+        adapter.submitList(editedStops.toList()) {
+            adapter.highlightStop(newStop)
+
+            binding.rvEditRouteStops.post {
+                val layoutManager =
+                    binding.rvEditRouteStops.layoutManager
+                            as? LinearLayoutManager
+                        ?: return@post
+
+                layoutManager.scrollToPositionWithOffset(
+                    editedStops.lastIndex,
+                    0
+                )
+            }
+        }
 
         Toast.makeText(
             this,
@@ -562,12 +577,14 @@ class EditRouteActivity : AppCompatActivity()
         val newIndex = currentIndex + direction
         if (newIndex !in editedStops.indices) return
 
-        if (editedStops[currentIndex].isCompleted || editedStops[newIndex].isCompleted)
-        {
+        if (editedStops[currentIndex].isCompleted ||
+            editedStops[newIndex].isCompleted
+        ) {
             Toast.makeText(
                 this,
                 getString(R.string.toast_cannot_move_completed_stop),
-                Toast.LENGTH_SHORT).show()
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
@@ -577,7 +594,22 @@ class EditRouteActivity : AppCompatActivity()
         editedStops[newIndex] = current
 
         updateStopOrders()
-        adapter.submitList(editedStops.toList())
+
+        val movedStop = editedStops[newIndex]
+
+        adapter.submitList(editedStops.toList()) {
+            binding.appBarLayout.setExpanded(false, true)
+            adapter.highlightStop(movedStop)
+
+            binding.rvEditRouteStops.post {
+                val layoutManager =
+                    binding.rvEditRouteStops.layoutManager
+                            as? LinearLayoutManager
+                        ?: return@post
+
+                layoutManager.scrollToPositionWithOffset(newIndex, 0)
+            }
+        }
     }
 
     private fun updateStopOrders()
@@ -587,6 +619,7 @@ class EditRouteActivity : AppCompatActivity()
                 editedStops[index].copy(stopOrder = index + 1)
         }
     }
+
     private fun removeStop(stop: RouteStopEntity)
     {
         if (stop.isCompleted) return
