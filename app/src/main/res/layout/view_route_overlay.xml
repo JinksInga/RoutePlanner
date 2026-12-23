@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.routeplanner.app.services.DraggableOverlayLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_route_overlay"
+    android:clickable="true"
+    android:elevation="12dp"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/overlayExpandedContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/tvOverlayStopNumber"
+            android:layout_width="28dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_overlay_stop_badge"
+            android:gravity="center"
+            android:textColor="@color/rp_surface"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="1" />
+
+        <TextView
+            android:id="@+id/tvOverlayName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAllCaps="true"
+            android:textColor="@color/rp_text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/tvOverlayStopNumber"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/tvOverlayStopNumber"
+            app:layout_constraintTop_toTopOf="@+id/tvOverlayStopNumber"
+            tools:text="Nombre del comercio"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvOverlayAddress"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="1"
+            android:textColor="@color/rp_text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/tvOverlayStopNumber"
+            app:layout_constraintTop_toBottomOf="@+id/tvOverlayStopNumber"
+            tools:text="Dirección del comercio" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/dividerStopActions"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            app:dividerColor="@color/rp_outline"
+            app:layout_constraintEnd_toEndOf="@+id/tvOverlayAddress"
+            app:layout_constraintStart_toStartOf="@+id/tvOverlayAddress"
+            app:layout_constraintTop_toBottomOf="@+id/tvOverlayAddress" />
+
+        <ImageView
+            android:id="@+id/ivOverlayCollapse"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_overlay_collapsed_bubble"
+            android:clickable="true"
+            android:contentDescription="@string/content_description_show_floating_button"
+            android:focusable="true"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:src="@drawable/ic_overlay_route_planner"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/dividerStopActions"
+            app:layout_constraintTop_toBottomOf="@+id/dividerStopActions" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOverlayNavigate"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/btn_open_gps"
+            app:icon="@drawable/ic_overlay_navigation_24"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconTint="@color/rp_primary"
+            app:layout_constraintEnd_toEndOf="@+id/dividerStopActions"
+            app:layout_constraintTop_toBottomOf="@+id/dividerStopActions"
+            app:strokeColor="@color/rp_primary"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOverlayArrived"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/btn_delivered"
+            app:icon="@drawable/ic_overlay_check_24"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconTint="@color/rp_success"
+            app:layout_constraintEnd_toStartOf="@+id/btnOverlayNavigate"
+            app:layout_constraintTop_toTopOf="@+id/btnOverlayNavigate"
+            app:strokeColor="@color/rp_success"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOverlaySkip"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/btn_skip_stop"
+            app:icon="@drawable/ic_overlay_skip_next_24"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconTint="@color/rp_error"
+            app:layout_constraintEnd_toStartOf="@+id/btnOverlayArrived"
+            app:layout_constraintTop_toTopOf="@+id/btnOverlayArrived"
+            app:strokeColor="@color/rp_error"
+            app:strokeWidth="1dp" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <FrameLayout
+        android:id="@+id/overlayCollapsedContainer"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:clickable="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:focusable="true"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/ivOverlayCollapsedIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/bg_overlay_collapsed_bubble"
+            android:contentDescription="@string/content_description_show_floating_card"
+            android:paddingVertical="4dp"
+            android:paddingHorizontal="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_overlay_route_planner" />
+
+        <TextView
+            android:id="@+id/tvOverlayStopBadge"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="top|start"
+            android:background="@drawable/bg_overlay_stop_badge"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textColor="@color/rp_surface"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="1" />
+    </FrameLayout>
+
+</com.routeplanner.app.services.DraggableOverlayLayout>

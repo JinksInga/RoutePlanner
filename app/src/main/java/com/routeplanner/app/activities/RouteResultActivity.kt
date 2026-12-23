@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import com.routeplanner.app.repository.RouteStopRepository
 import kotlinx.coroutines.flow.collectLatest
 import android.content.Intent
+import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
@@ -22,6 +23,7 @@ import androidx.recyclerview.widget.ConcatAdapter
 import com.routeplanner.app.R
 import com.routeplanner.app.adapters.RouteHeaderAdapter
 import com.routeplanner.app.data.database.entity.RouteEntity
+import com.routeplanner.app.services.RouteOverlayService
 import kotlinx.coroutines.flow.first
 import androidx.core.net.toUri
 
@@ -41,6 +43,7 @@ class RouteResultActivity : AppCompatActivity() {
     private lateinit var repository: DestinationRepository
     private lateinit var routeRepository: RouteRepository
     private lateinit var routeStopRepository: RouteStopRepository
+    private var pendingOverlayNavigation: Triple<Double, Double, Int>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,20 +51,15 @@ class RouteResultActivity : AppCompatActivity() {
         binding = ActivityRouteResultBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Configurar Toolbar
         setSupportActionBar(binding.toolbar)
 
         supportActionBar?.setDisplayShowTitleEnabled(false)
-
-        // Activar flecha de navegación
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Acción de la flecha
         binding.toolbar.setNavigationOnClickListener {
             handleBackNavigation()
         }
 
-        // Acción del botón atrás de Android
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -154,6 +152,30 @@ class RouteResultActivity : AppCompatActivity() {
         configureRecyclerView()
         loadRoute()
     }
+
+    override fun onResume() {
+        super.onResume()
+
+        val pending = pendingOverlayNavigation
+
+        if (pending != null && Settings.canDrawOverlays(this)) {
+
+            pendingOverlayNavigation = null
+
+            startOverlayAndNavigate(
+                pending.first,
+                pending.second,
+                pending.third
+            )
+
+        } else if (pending == null) {
+
+            stopService(
+                Intent(this, RouteOverlayService::class.java)
+            )
+        }
+    }
+
 
     private fun handleBackNavigation() {
 
@@ -315,7 +337,6 @@ class RouteResultActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                // Comprobar si todavía está pendiente regresar al origen.
                 if (route.returnToOrigin && !route.returnToOriginCompleted) {
                     androidx.appcompat.app.AlertDialog.Builder(this@RouteResultActivity)
                         .setTitle(getString(R.string.title_dialog_return_pending))
@@ -382,7 +403,11 @@ class RouteResultActivity : AppCompatActivity() {
             },
             showCompleteButton = true,
             onNavigateToStop = { stop ->
-                navigateToCoordinates(stop.latitude, stop.longitude)
+                navigateToCoordinates(
+                    stop.latitude,
+                    stop.longitude,
+                    stop.id
+                )
             }
         )
 
@@ -397,7 +422,6 @@ class RouteResultActivity : AppCompatActivity() {
             }
         )
 
-        // Un único RecyclerView con los cuatro adaptadores
         val concatAdapter = ConcatAdapter(
             pendingHeaderAdapter,
             pendingAdapter,
@@ -444,49 +468,96 @@ class RouteResultActivity : AppCompatActivity() {
         }
     }
 
-    private fun navigateToCoordinates(latitude: Double, longitude: Double) {
-        val navigationApp = getSharedPreferences(
+    private fun navigateToCoordinates(
+        latitude: Double,
+        longitude: Double,
+        stopId: Int = -1
+    ) {
+
+        if (!Settings.canDrawOverlays(this)) {
+
+            pendingOverlayNavigation = Triple(latitude, longitude, stopId)
+
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                "package:$packageName".toUri()
+            )
+
+            startActivity(intent)
+
+            Toast.makeText(
+                this,
+                "Activa el permiso para mostrar el panel flotante",
+                Toast.LENGTH_LONG
+            ).show()
+
+            return
+        }
+
+        startOverlayAndNavigate(latitude, longitude, stopId)
+    }
+
+    private fun startOverlayAndNavigate(
+        latitude: Double,
+        longitude: Double,
+        stopId: Int = -1
+    ) {
+        val serviceIntent = Intent(
+            this,
+            RouteOverlayService::class.java
+        ).apply {
+            putExtra("route_id",intent.getIntExtra(
+                EXTRA_ROUTE_ID,
+                -1))
+            putExtra("stop_id", stopId)
+        }
+        startForegroundService(serviceIntent)
+        openNavigationApp(latitude, longitude)
+    }
+
+    private fun openNavigationApp(
+        latitude: Double,
+        longitude: Double
+    ) {
+
+        val prefs = getSharedPreferences(
             "route_preferences",
             MODE_PRIVATE
-        ).getString("navigation_app", "GOOGLE_MAPS")
+        )
 
-        try {
-            if (navigationApp == "WAZE") {
+        when (prefs.getString("navigation_app", "google_maps")) {
+
+            "waze" -> {
 
                 val wazeIntent = Intent(
                     Intent.ACTION_VIEW,
                     "waze://?ll=$latitude,$longitude&navigate=yes".toUri()
-                ).apply {
-                    setPackage("com.waze")
-                }
+                )
 
-                if (wazeIntent.resolveActivity(packageManager) != null) {
+                wazeIntent.setPackage("com.waze")
+
+                try {
                     startActivity(wazeIntent)
-                } else {
-                    val webIntent = Intent(
+                } catch (_: Exception) {
+                    val fallbackIntent = Intent(
                         Intent.ACTION_VIEW,
                         "https://waze.com/ul?ll=$latitude,$longitude&navigate=yes".toUri()
                     )
-                    startActivity(webIntent)
+                    startActivity(fallbackIntent)
                 }
-
-            } else {
-                val googleIntent = Intent(
-                    Intent.ACTION_VIEW,
-                    "google.navigation:q=$latitude,$longitude".toUri()
-                ).apply {
-                    setPackage("com.google.android.apps.maps")
-                }
-
-                startActivity(googleIntent)
             }
 
-        } catch (_: Exception) {
-            Toast.makeText(
-                this,
-                getString(R.string.toast_navigation_error),
-                Toast.LENGTH_LONG
-            ).show()
+            else -> {
+
+                val mapsIntent = Intent(
+                    Intent.ACTION_VIEW,
+                    "google.navigation:q=$latitude,$longitude".toUri()
+                )
+
+                mapsIntent.setPackage("com.google.android.apps.maps")
+
+                startActivity(mapsIntent)
+            }
         }
     }
 
@@ -643,14 +714,10 @@ class RouteResultActivity : AppCompatActivity() {
 
                             if (!destination?.name.isNullOrBlank()) {
                                 stop.copy(nameSnapshot = destination.name)
-                            }
-                            else
-                            {
+                            } else {
                                 stop
                             }
-                        }
-                        else
-                        {
+                        } else {
                             stop
                         }
                     }
@@ -662,11 +729,9 @@ class RouteResultActivity : AppCompatActivity() {
                         .filter { it.isCompleted }
                         .sortedBy { it.completedAt }
 
-                    // Actualizar las dos listas.
                     pendingAdapter.submitList(pendingStops)
                     completedAdapter.submitList(completedStops)
 
-                    // Actualizar los contadores.
                     pendingHeaderAdapter.updateCount(pendingStops.size)
                     completedHeaderAdapter.updateCount(completedStops.size)
 
@@ -738,7 +803,6 @@ class RouteResultActivity : AppCompatActivity() {
             .show()
     }
 
-
     private fun updateReturnToOriginCard(route: RouteEntity) {
 
         val statusColor = when {
@@ -752,7 +816,6 @@ class RouteResultActivity : AppCompatActivity() {
             statusColor
         )
 
-        // Cambiar el color del icono de estado
         when {
             !route.returnToOrigin -> {
                 binding.ivReturnToOriginStatus.setImageResource(
@@ -780,11 +843,8 @@ class RouteResultActivity : AppCompatActivity() {
         }
 
         binding.ivReturnToOriginStatus.setColorFilter(color)
-
-        // Cambiar también el color del icono de casa y del título
         binding.ivOriginIcon.setColorFilter(color)
         binding.tvOriginTitle.setTextColor(color)
     }
-
 
 }

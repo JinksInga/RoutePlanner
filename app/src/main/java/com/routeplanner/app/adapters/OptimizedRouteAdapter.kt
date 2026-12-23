@@ -51,7 +51,6 @@ class OptimizedRouteAdapter(
 
         if (showCompleteButton) {
             // Parada pendiente
-            //holder.card.setCardBackgroundColor(Color.WHITE)
             holder.tvStopNumber.visibility = View.VISIBLE
             holder.tvStopAddress.paintFlags =
                 holder.tvStopAddress.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()

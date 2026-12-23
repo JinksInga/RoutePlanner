@@ -26,6 +26,10 @@
     <string name="text_stop_status_pending">Pendiente</string>
     <string name="text_date_time_route_creation">Creada el %1$s a las %2$s</string>
     <string name="text_date_time_route_completion">Finalizada el %1$s a las %2$s</string>
+    <string name="text_route_completed">Ruta completada</string>
+    <string name="text_no_more_stops_pending">No quedan paradas pendientes</string>
+    <string name="text_return_previous_stops_from_app">Puedes volver a las paradas anteriores desde Route Planner</string>
+    <string name="text_no_more_stops">No hay más paradas</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>
@@ -40,6 +44,7 @@
     <string name="btn_manual_steering">Dirección manual</string>
     <string name="btn_add_address">Añadir dirección</string>
     <string name="btn_save_route_changes">Guardar</string>
+    <string name="btn_skip_stop">Saltar parada</string>
     <string name="btn_open_gps">Abrir GPS</string>
     <string name="btn_delivered">Entregado</string>
     <string name="btn_reopen_stop">Reabrir</string>
@@ -130,6 +135,8 @@
     <string name="content_description_remove_stop">Quitar parada</string>
     <string name="content_description_delete_route">Eliminar ruta</string>
     <string name="content_description_view_route">Ver ruta</string>
+    <string name="content_description_show_floating_button">Mostrar botón flotante</string>
+    <string name="content_description_show_floating_card">Mostrar tarjeta flotante</string>
 
     <!-- Array de opciones de optimización -->
     <string name="optimization_options_nearest_stop">Parada más cercana</string>

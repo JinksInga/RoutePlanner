@@ -16,6 +16,10 @@
     <string name="text_stop_status_pending">Pending</string>
     <string name="text_date_time_route_creation">Created on %1$s at %2$s</string>
     <string name="text_date_time_route_completion">Finished on %1$s at %2$s</string>
+    <string name="text_route_completed">Route completed</string>
+    <string name="text_no_more_stops_pending">There are no more stops pending</string>
+    <string name="text_return_previous_stops_from_app">You can return to previous stops from Route Planner</string>
+    <string name="text_no_more_stops">There are no more stops</string>
     <string name="hint_route_name_example">Example: Morning route</string>
     <string name="btn_current_location">Current location</string>
     <string name="btn_manual_steering">Manual steering</string>
@@ -99,6 +103,8 @@
     <string name="content_description_move_stop_up">Move up stop</string>
     <string name="content_description_move_stop_down">Move down stop</string>
     <string name="content_description_remove_stop">Remove stop</string>
+    <string name="content_description_show_floating_button">Show floating button</string>
+    <string name="content_description_show_floating_card">Show floating card</string>
     <string name="optimization_options_nearest_stop">Nearest stop</string>
     <string name="optimization_options_global_optimization">Global optimization (Google Routes)</string>
     <string name="country_spain">Spain</string>
@@ -172,6 +178,7 @@
     <string name="text_opt_google_routes">Google Routes API</string>
     <string name="text_app_version_format">Version %s</string>
     <string name="text_empty_saved_destinations">You don\'t have any saved addresses yet.</string>
+    <string name="btn_skip_stop">Skip stop</string>
     <string name="btn_open_gps">Open GPS</string>
     <string name="title_dialog_edit_destination">Modify destination</string>
     <string name="title_dialog_new_destination">New destination</string>
