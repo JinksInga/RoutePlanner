@@ -29,6 +29,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.routeplanner.app.activities.RouteResultActivity
+import com.routeplanner.app.repository.RouteRepository
 
 class RouteOverlayService : Service()
 {
@@ -40,11 +42,13 @@ class RouteOverlayService : Service()
     }
 
     private lateinit var windowManager: WindowManager
+    private lateinit var routeRepository: RouteRepository
     private lateinit var routeStopRepository: RouteStopRepository
     private var overlayView: View? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private var currentRouteId: Int = -1
     private var currentStopId: Int = -1
+    private var isReturnToOrigin: Boolean = false
     private var currentLatitude: Double = 0.0
     private var currentLongitude: Double = 0.0
     private var initialWindowX = 0
@@ -70,6 +74,12 @@ class RouteOverlayService : Service()
         routeStopRepository = RouteStopRepository(
             database.routeStopDao()
         )
+
+        routeRepository = RouteRepository(
+            routeDao = database.routeDao(),
+            routeStopDao = database.routeStopDao(),
+            database = database
+        )
     }
 
     override fun onDestroy() {
@@ -89,6 +99,8 @@ class RouteOverlayService : Service()
 
         currentRouteId = intent?.getIntExtra("route_id", -1) ?: -1
         currentStopId = intent?.getIntExtra("stop_id", -1) ?: -1
+        isReturnToOrigin =
+            intent?.getBooleanExtra("is_return_to_origin", false) ?: false
 
         startForeground(NOTIFICATION_ID, notification)
         startOverlay()
@@ -157,12 +169,22 @@ class RouteOverlayService : Service()
             windowManager.updateViewLayout(draggableView, params)
         }
 
-        inflatedView.findViewById<View>(R.id.btnOverlayArrived)?.setOnClickListener {
-            completeCurrentStop()
-        }
-
         inflatedView.findViewById<View>(R.id.btnOverlaySkip)?.setOnClickListener {
             skipCurrentStop()
+        }
+        inflatedView.findViewById<View>(R.id.btnOverlaySkip
+        )?.visibility = if (isReturnToOrigin) View.GONE else View.VISIBLE
+
+        inflatedView.findViewById<View>(R.id.btnOverlayArrived
+        )?.visibility = if (isReturnToOrigin) View.GONE else View.VISIBLE
+
+        inflatedView.findViewById<View>(R.id.btnOverlayNavigate
+        )?.visibility = View.VISIBLE
+
+
+
+        inflatedView.findViewById<View>(R.id.btnOverlayArrived)?.setOnClickListener {
+            completeCurrentStop()
         }
 
         inflatedView.findViewById<View>(R.id.btnOverlayNavigate)?.setOnClickListener {
@@ -186,6 +208,26 @@ class RouteOverlayService : Service()
         inflatedView.findViewById<View>(R.id.ivOverlayCollapse)?.setOnClickListener {
             setOverlayCollapsed(true)
         }
+
+        inflatedView.findViewById<View>(R.id.btnOverlayReturnApp)?.setOnClickListener {
+
+                val returnIntent = Intent(
+                    this,
+                    RouteResultActivity::class.java
+                ).apply {
+                    putExtra(
+                        RouteResultActivity.EXTRA_ROUTE_ID,
+                        currentRouteId
+                    )
+
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+
+                startActivity(returnIntent)
+                stopSelf()
+            }
 
         setOverlayCollapsed(false)
 
@@ -225,7 +267,8 @@ class RouteOverlayService : Service()
     }
 
     private fun navigateToCurrentStop() {
-        if (currentStopId == -1) return
+
+        if (currentStopId == -1 && !isReturnToOrigin) return
 
         val navigationApp = getSharedPreferences(
             "route_preferences",
@@ -303,55 +346,84 @@ class RouteOverlayService : Service()
             return
         }
 
-        if (currentStopId == -1) {
+        if (!isReturnToOrigin && currentStopId == -1) {
             stopSelf()
             return
         }
 
         serviceScope.launch {
             try {
-                val stop = routeStopRepository.getStop(currentStopId)
 
-                if (stop == null) {
-                    stopSelf()
-                    return@launch
-                }
+                if (isReturnToOrigin) {
 
-                currentLatitude = stop.latitude
-                currentLongitude = stop.longitude
+                    val route = routeRepository.getRouteById(currentRouteId)
 
-                showOverlay()
-
-                overlayView?.findViewById<TextView>(
-                    R.id.tvOverlayStopNumber
-                )?.text = stop.stopOrder.toString()
-
-                overlayView?.findViewById<TextView>(
-                    R.id.tvOverlayStopBadge
-                )?.text = stop.stopOrder.toString()
-
-                overlayView?.findViewById<TextView>(
-                    R.id.tvOverlayName
-                )?.apply { text = stop.nameSnapshot
-                        ?.takeIf { it.isNotBlank() }
-                        ?: "Parada sin nombre"
-
-                    visibility = if (stop.nameSnapshot.isNullOrBlank()) {
-                        View.GONE
-                    } else {
-                        View.VISIBLE
+                    if (route == null) {
+                        stopSelf()
+                        return@launch
                     }
-                }
 
-                overlayView?.findViewById<TextView>(
-                    R.id.tvOverlayAddress
-                )?.text = stop.addressSnapshot
+                    currentLatitude = route.originLatitude
+                    currentLongitude = route.originLongitude
+
+                    showOverlay()
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayStopNumber
+                    )?.text = "R"
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayStopBadge
+                    )?.text = "R"
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayName
+                    )?.text = getString(R.string.title_starting_point)
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayAddress
+                    )?.text = route.originAddress
+
+                } else {
+
+                    val stop = routeStopRepository.getStop(currentStopId)
+
+                    if (stop == null) {
+                        stopSelf()
+                        return@launch
+                    }
+
+                    currentLatitude = stop.latitude
+                    currentLongitude = stop.longitude
+
+                    showOverlay()
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayStopNumber
+                    )?.text = stop.stopOrder.toString()
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayStopBadge
+                    )?.text = stop.stopOrder.toString()
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayName
+                    )?.text = stop.nameSnapshot
+                        ?.takeIf { it.isNotBlank() }
+                        ?: getString(R.string.text_no_name_assigned)
+
+                    overlayView?.findViewById<TextView>(
+                        R.id.tvOverlayAddress
+                    )?.text = stop.addressSnapshot
+                }
 
             } catch (e: Exception) {
                 Toast.makeText(
-                    this as Context?,
-                    "Error al  cargar los datos de la parada:\n$e",
-                    Toast.LENGTH_SHORT).show()
+                    this@RouteOverlayService,
+                    "Error al cargar los datos: $e",
+                    Toast.LENGTH_SHORT
+                ).show()
+
                 stopSelf()
             }
         }
@@ -383,7 +455,7 @@ class RouteOverlayService : Service()
                     .first()
 
                 // Seleccionar la siguiente parada
-                val nextStop = pendingStops.firstOrNull()
+                val nextStop = pendingStops.firstOrNull { it.id !in skippedStopIds }
 
                 if (nextStop != null) {
 
@@ -404,13 +476,7 @@ class RouteOverlayService : Service()
                     )?.apply {
                         text = nextStop.nameSnapshot
                             ?.takeIf { it.isNotBlank() }
-                            ?: "Parada sin nombre"
-
-                        visibility = if (nextStop.nameSnapshot.isNullOrBlank()) {
-                            View.GONE
-                        } else {
-                            View.VISIBLE
-                        }
+                            ?: getString(R.string.text_no_name_assigned)
                     }
 
                     overlayView?.findViewById<TextView>(
@@ -421,38 +487,69 @@ class RouteOverlayService : Service()
 
                     currentStopId = -1
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayStopNumber
-                    )?.text = "✓"
+                    val route = routeRepository.getRouteById(currentRouteId)
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayStopBadge
-                    )?.text = "✓"
+                    if (route?.returnToOrigin == true &&
+                        !route.returnToOriginCompleted
+                    ) {
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayName
-                    )?.apply {
-                        text = context.getString(
-                            R.string.text_route_completed)
-                        visibility = View.VISIBLE
+                        // Todavía falta regresar al punto de partida.
+                        isReturnToOrigin = true
+
+                        currentLatitude = route.originLatitude
+                        currentLongitude = route.originLongitude
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayStopNumber
+                        )?.text = "R"
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayStopBadge
+                        )?.text = "R"
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayName
+                        )?.text = getString(R.string.title_starting_point)
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayAddress
+                        )?.text = route.originAddress
+
+                        overlayView?.findViewById<View>(
+                            R.id.btnOverlaySkip
+                        )?.visibility = View.GONE
+
+                        overlayView?.findViewById<View>(
+                            R.id.btnOverlayArrived
+                        )?.visibility = View.GONE
+
+                        overlayView?.findViewById<View>(
+                            R.id.btnOverlayNavigate
+                        )?.visibility = View.VISIBLE
+
+                    } else {
+
+                        // La ruta está completamente finalizada.
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayStopNumber
+                        )?.text = "✓"
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayStopBadge
+                        )?.text = "✓"
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayName
+                        )?.text = getString(R.string.text_route_completed)
+
+                        overlayView?.findViewById<TextView>(
+                            R.id.tvOverlayAddress
+                        )?.text = getString(R.string.text_no_more_stops_pending)
+
+                        overlayView?.findViewById<View>(
+                            R.id.layoutOverlayActions
+                        )?.visibility = View.GONE
                     }
-
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayAddress
-                    )?.text = getString(
-                        R.string.text_no_more_stops_pending)
-
-                    overlayView?.findViewById<View>(
-                        R.id.btnOverlayArrived
-                    )?.isEnabled = false
-
-                    overlayView?.findViewById<View>(
-                        R.id.btnOverlaySkip
-                    )?.isEnabled = false
-
-                    overlayView?.findViewById<View>(
-                        R.id.btnOverlayNavigate
-                    )?.isEnabled = false
                 }
 
             } catch (e: Exception) {
@@ -500,13 +597,7 @@ class RouteOverlayService : Service()
                     )?.apply {
                         text = nextStop.nameSnapshot
                             ?.takeIf { it.isNotBlank() }
-                            ?: "Parada sin nombre"
-
-                        visibility = if (nextStop.nameSnapshot.isNullOrBlank()) {
-                            View.GONE
-                        } else {
-                            View.VISIBLE
-                        }
+                            ?: getString(R.string.text_no_name_assigned)
                     }
 
                     overlayView?.findViewById<TextView>(
@@ -517,29 +608,24 @@ class RouteOverlayService : Service()
 
                     currentStopId = -1
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayStopNumber
+                    overlayView?.findViewById<TextView>(R.id.tvOverlayStopNumber
                     )?.text = "—"
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayStopBadge
+                    overlayView?.findViewById<TextView>(R.id.tvOverlayStopBadge
                     )?.text = "—"
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayName
-                    )?.apply {
-                        text = context.getString(
-                            R.string.text_no_more_stops)
-                        visibility = View.VISIBLE
-                    }
+                    overlayView?.findViewById<TextView>(R.id.tvOverlayName
+                    )?.text = getString(R.string.text_no_more_stops)
 
-                    overlayView?.findViewById<TextView>(
-                        R.id.tvOverlayAddress
+                    overlayView?.findViewById<TextView>(R.id.tvOverlayAddress
                     )?.apply {
                         text = getString(R.string.text_return_previous_stops_from_app)
                         maxLines = 2
                         ellipsize = null
                     }
+
+                    overlayView?.findViewById<View>(R.id.layoutOverlayActions
+                    )?.visibility = View.GONE
 
                 }
 

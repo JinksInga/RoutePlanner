@@ -30,6 +30,7 @@
     <string name="text_no_more_stops_pending">No quedan paradas pendientes</string>
     <string name="text_return_previous_stops_from_app">Puedes volver a las paradas anteriores desde Route Planner</string>
     <string name="text_no_more_stops">No hay más paradas</string>
+    <string name="text_no_name_assigned">Sin nombre asignado</string>
 
     <plurals name="text_selected_destinations_plural">
         <item quantity="one">%d destino seleccionado</item>

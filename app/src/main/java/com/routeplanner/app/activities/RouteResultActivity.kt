@@ -44,6 +44,7 @@ class RouteResultActivity : AppCompatActivity() {
     private lateinit var routeRepository: RouteRepository
     private lateinit var routeStopRepository: RouteStopRepository
     private var pendingOverlayNavigation: Triple<Double, Double, Int>? = null
+    private var pendingOverlayIsReturnToOrigin = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -165,8 +166,11 @@ class RouteResultActivity : AppCompatActivity() {
             startOverlayAndNavigate(
                 pending.first,
                 pending.second,
-                pending.third
+                pending.third,
+                pendingOverlayIsReturnToOrigin
             )
+
+            pendingOverlayIsReturnToOrigin = false
 
         } else if (pending == null) {
 
@@ -455,7 +459,8 @@ class RouteResultActivity : AppCompatActivity() {
 
                 navigateToCoordinates(
                     route.originLatitude,
-                    route.originLongitude
+                    route.originLongitude,
+                    isReturnToOrigin = true
                 )
 
             } catch (_: Exception) {
@@ -471,12 +476,14 @@ class RouteResultActivity : AppCompatActivity() {
     private fun navigateToCoordinates(
         latitude: Double,
         longitude: Double,
-        stopId: Int = -1
+        stopId: Int = -1,
+        isReturnToOrigin: Boolean = false
     ) {
 
         if (!Settings.canDrawOverlays(this)) {
 
             pendingOverlayNavigation = Triple(latitude, longitude, stopId)
+            pendingOverlayIsReturnToOrigin = isReturnToOrigin
 
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -494,23 +501,32 @@ class RouteResultActivity : AppCompatActivity() {
             return
         }
 
-        startOverlayAndNavigate(latitude, longitude, stopId)
+        startOverlayAndNavigate(
+            latitude,
+            longitude,
+            stopId,
+            isReturnToOrigin
+        )
     }
 
     private fun startOverlayAndNavigate(
         latitude: Double,
         longitude: Double,
-        stopId: Int = -1
+        stopId: Int = -1,
+        isReturnToOrigin: Boolean = false
     ) {
         val serviceIntent = Intent(
             this,
             RouteOverlayService::class.java
         ).apply {
-            putExtra("route_id",intent.getIntExtra(
-                EXTRA_ROUTE_ID,
-                -1))
+            putExtra(
+                "route_id",
+                intent.getIntExtra(EXTRA_ROUTE_ID, -1)
+            )
             putExtra("stop_id", stopId)
+            putExtra("is_return_to_origin", isReturnToOrigin)
         }
+
         startForegroundService(serviceIntent)
         openNavigationApp(latitude, longitude)
     }
